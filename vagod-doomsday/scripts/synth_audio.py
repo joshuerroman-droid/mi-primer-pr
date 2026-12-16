@@ -143,7 +143,7 @@ def whoosh():
 # ---------- música (32 s, 120 BPM, La menor) ----------
 
 def music():
-    total = 32.0
+    total = 35.0
     n = int(total * SR)
     out = np.zeros(n)
     beat = 0.5  # 120 BPM
@@ -182,8 +182,8 @@ def music():
         fade = np.minimum(1, np.minimum(x / 0.8, (d - x) / 0.3))
         add(lowpass(sig, 600) * fade, a)
 
-    drone(0, 16, 0.05)
-    drone(20, 27, 0.07)
+    drone(0, 17, 0.05)
+    drone(21.5, 28.4, 0.07)
 
     # 0–3 s: solo pulso suave
     for i in range(6):
@@ -192,7 +192,7 @@ def music():
     # 3–16 s: groove
     tt = 3.0
     i = 0
-    while tt < 16.0 - 1e-6:
+    while tt < 17.0 - 1e-6:
         bar = int((tt - 3.0) // 2) % 4
         f = roots[bar]
         add(bass_note(f, beat / 2 * 0.9, 0.22), tt)
@@ -206,11 +206,11 @@ def music():
     # 16–20 s: silencio total (lo pide el guion)
 
     # 20–27 s: vuelve más intensa con semicorcheas y subida
-    tt = 20.0
+    tt = 21.5
     i = 0
-    while tt < 27.0 - 1e-6:
-        prog = (tt - 20.0) / 7.0
-        f = roots[int((tt - 20.0) // 2) % 4]
+    while tt < 28.4 - 1e-6:
+        prog = (tt - 21.5) / 6.9
+        f = roots[int((tt - 21.5) // 2) % 4]
         add(bass_note(f, beat / 4 * 0.9, 0.24 + 0.1 * prog), tt)
         if i % 4 == 0:
             add(kick(0.6), tt)
@@ -221,14 +221,14 @@ def music():
     d = 2.5
     x = t(d)
     riser = highpass(rng.standard_normal(len(x)), 2500) * (x / d) ** 2 * 0.12
-    add(riser, 22.0)
+    add(riser, 23.8)
 
     # 29–32 s: cierre suave con acorde
-    d = 3.0
+    d = 3.6
     x = t(d)
     chord = sum(np.sin(2 * np.pi * f * x) for f in [220.0, 261.6, 329.6, 440.0]) * 0.05
     fade = np.minimum(1, np.minimum(x / 0.4, (d - x) / 0.8))
-    add(lowpass(chord, 1500) * fade, 29.0)
+    add(lowpass(chord, 1500) * fade, 31.4)
 
     return norm(out, 0.8)
 

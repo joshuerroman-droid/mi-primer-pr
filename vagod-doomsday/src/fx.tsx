@@ -8,24 +8,16 @@ export const ci = (f: number, i: number[], o: number[], easing?: (n: number) => 
 export const EASE = Easing.bezier(0.16, 1, 0.3, 1);
 export const BACK = Easing.bezier(0.34, 1.56, 0.64, 1);
 
-// Impactos: [cuadro, fuerza]. Mueven la cámara, la sacuden y la hacen "golpear".
+// Impactos: [cuadro, fuerza]
 export const IMPACTS: [number, number][] = [
-	[0, 0.6],
-	[30, 0.6],
-	[60, 0.6],
-	[T.gatesClose, 1.4],
-	[T.r1, 0.5],
-	[T.r1Point, 1],
-	[T.r2, 0.5],
-	[T.r2Point, 1],
-	[T.tick, 0.9],
-	[T.r3, 1.1],
-	[T.claudeHoldEnd + 5, 1.2],
+	[T.gatesClose, 1.2],
+	[T.r1Point, 0.8],
+	[T.r2Point, 0.8],
+	[T.tick, 0.6],
 	[T.r3Point, 1],
-	[T.tieHits[0], 1.3],
-	[T.tieHits[1], 1.3],
-	[T.tieHits[2], 1.6],
-	[T.outro, 0.8],
+	[T.tieHits[0], 1.1],
+	[T.tieHits[1], 1.1],
+	[T.tieHits[2], 1.4],
 ];
 
 const decay = (f: number, at: number, len: number) => (f >= at && f < at + len ? 1 - (f - at) / len : 0);
@@ -34,107 +26,92 @@ export const impactAt = (f: number) => {
 	let shakeX = 0;
 	let shakeY = 0;
 	let punch = 0;
-	let flash = 0;
 	for (const [at, k] of IMPACTS) {
-		const d = decay(f, at, 12);
+		const d = decay(f, at, 10);
 		if (d > 0) {
-			shakeX += Math.sin(f * 12.9 + at) * 22 * k * d * d;
-			shakeY += Math.cos(f * 15.3 + at) * 18 * k * d * d;
-			punch += 0.07 * k * d * d;
+			shakeX += Math.sin(f * 12.9 + at) * 12 * k * d * d;
+			shakeY += Math.cos(f * 15.3 + at) * 10 * k * d * d;
+			punch += 0.035 * k * d * d;
 		}
-		flash = Math.max(flash, decay(f, at, 6) * Math.min(1, k * 0.5));
 	}
-	return {shakeX, shakeY, punch, flash};
+	return {shakeX, shakeY, punch};
 };
 
-// Cámara global: deriva lenta + golpes en cada impacto
+// Cámara: solo golpes en los impactos y un empuje lento en la tensión. Todo queda centrado.
 export const Camera: React.FC<{children: React.ReactNode}> = ({children}) => {
 	const f = useCurrentFrame();
 	const {shakeX, shakeY, punch} = impactAt(f);
-	const driftX = Math.sin(f / 50) * 10;
-	const driftY = Math.cos(f / 60) * 8;
-	const roll = Math.sin(f / 70) * 0.8 + shakeX * 0.04;
-	// empuje lento durante la tensión
-	const tensionPush = ci(f, [T.tension, T.r3 - 1], [0, 0.12], Easing.inOut(Easing.quad)) * (f < T.r3 ? 1 : 0);
-	return (
-		<AbsoluteFill
-			style={{
-				translate: `${driftX + shakeX}px ${driftY + shakeY}px`,
-				scale: `${1 + punch + tensionPush}`,
-				rotate: `${roll}deg`,
-			}}
-		>
-			{children}
-		</AbsoluteFill>
-	);
+	const push = f >= T.tension && f < T.r3 ? ci(f, [T.tension, T.r3], [0, 0.06], Easing.inOut(Easing.quad)) : 0;
+	return <AbsoluteFill style={{translate: `${shakeX}px ${shakeY}px`, scale: `${1 + punch + push}`}}>{children}</AbsoluteFill>;
 };
 
-export const Flash: React.FC = () => {
+// Brillo de victoria: halo verde suave desde el centro, sin lavar la pantalla
+export const WinGlow: React.FC = () => {
 	const f = useCurrentFrame();
-	const {flash} = impactAt(f);
-	const green = [T.r1Point, T.r2Point, T.r3Point].some((p) => f >= p && f < p + 6);
-	return <AbsoluteFill style={{background: green ? C.green : C.white, opacity: flash * 0.55, mixBlendMode: 'screen', pointerEvents: 'none'}} />;
+	const k = Math.max(...[T.r1Point, T.r2Point, T.r3Point].map((p) => decay(f, p, 18)));
+	if (k <= 0) return null;
+	return <AbsoluteFill style={{background: `radial-gradient(900px 900px at 540px 900px, ${C.green}55, transparent 70%)`, opacity: k, pointerEvents: 'none'}} />;
 };
 
-// Fondo: piso de rejilla en perspectiva que avanza + nebulosa + partículas
+// Fondo "Neon Rebel": negro carbón, luz morada de escenario desde abajo, haces diagonales y polvo de luz
 export const Background: React.FC<{dark?: number}> = ({dark = 0}) => {
 	const f = useCurrentFrame();
-	const speed = f < T.tension ? 9 : f < T.r3 ? 2 : 14;
-	const pos = f * speed;
+	const pulse = 0.85 + Math.sin(f / 22) * 0.15;
 	return (
 		<AbsoluteFill style={{backgroundColor: C.black, overflow: 'hidden'}}>
 			<AbsoluteFill
 				style={{
-					background: `radial-gradient(1000px 800px at ${540 + Math.sin(f / 30) * 200}px ${500 + Math.cos(f / 40) * 120}px, ${C.purple}66, transparent 70%),
-					radial-gradient(900px 700px at ${540 - Math.sin(f / 35) * 250}px 1600px, ${C.purple}55, transparent 70%)`,
+					background: `radial-gradient(1100px 700px at 540px 1950px, ${C.purple}cc, transparent 70%),
+					radial-gradient(700px 500px at 540px 160px, ${C.purple}40, transparent 70%)`,
+					opacity: pulse,
 				}}
 			/>
-			<div style={{position: 'absolute', left: -1000, right: -1000, top: 1050, height: 1400, perspective: 600, overflow: 'hidden'}}>
+			{[0, 1, 2].map((i) => (
 				<div
+					key={i}
 					style={{
 						position: 'absolute',
-						inset: 0,
-						transform: 'rotateX(72deg)',
-						transformOrigin: 'top center',
-						backgroundImage: `linear-gradient(${C.purple}cc 2px, transparent 2px), linear-gradient(90deg, ${C.purple}cc 2px, transparent 2px)`,
-						backgroundSize: '120px 120px',
-						backgroundPosition: `0px ${pos}px`,
-						maskImage: 'linear-gradient(to bottom, transparent 0%, black 30%, black 100%)',
-						opacity: 0.55,
+						top: -400,
+						height: 2800,
+						left: 540 + (i - 1) * 380 - 65 + Math.sin(f / 40 + i * 2) * 60,
+						width: 130,
+						background: `linear-gradient(180deg, transparent, ${C.purple}33 45%, transparent)`,
+						rotate: `${(i - 1) * 14 + 6}deg`,
+						filter: 'blur(18px)',
 					}}
 				/>
-			</div>
-			{/* horizonte */}
-			<div style={{position: 'absolute', left: 0, right: 0, top: 1040, height: 4, background: C.purple, boxShadow: `0 0 40px 10px ${C.purple}`, opacity: 0.8}} />
+			))}
+			<div style={{position: 'absolute', left: 0, right: 0, top: 1560, height: 3, background: `linear-gradient(90deg, transparent, ${C.purple}, transparent)`, opacity: 0.7, boxShadow: `0 0 30px 6px ${C.purple}88`}} />
 			<Particles />
+			<AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, transparent 50%, rgba(0,0,0,0.75) 100%)'}} />
 			<AbsoluteFill style={{background: '#000', opacity: dark}} />
 		</AbsoluteFill>
 	);
 };
 
-export const Particles: React.FC<{count?: number}> = ({count = 46}) => {
+export const Particles: React.FC<{count?: number}> = ({count = 34}) => {
 	const f = useCurrentFrame();
 	return (
 		<AbsoluteFill>
 			{new Array(count).fill(0).map((_, i) => {
 				const x = random(`x${i}`) * 1080;
-				const sp = 0.6 + random(`s${i}`) * 2.2;
-				const y = 1920 - ((random(`y${i}`) * 1920 + f * sp * 3) % 2000);
-				const s = 2 + random(`r${i}`) * 5;
-				const tw = 0.3 + 0.7 * Math.abs(Math.sin(f / (6 + random(`t${i}`) * 10) + i));
+				const sp = 0.4 + random(`s${i}`) * 1.4;
+				const y = 1920 - ((random(`y${i}`) * 1920 + f * sp * 2.5) % 2000);
+				const s = 2 + random(`r${i}`) * 4;
+				const tw = 0.25 + 0.6 * Math.abs(Math.sin(f / (8 + random(`t${i}`) * 10) + i));
 				return (
 					<div
 						key={i}
 						style={{
 							position: 'absolute',
-							left: x + Math.sin(f / 20 + i) * 20,
+							left: x + Math.sin(f / 25 + i) * 14,
 							top: y,
 							width: s,
 							height: s,
 							borderRadius: '50%',
-							background: i % 3 === 0 ? C.green : i % 3 === 1 ? C.purple : C.white,
-							opacity: tw * 0.8,
-							boxShadow: `0 0 ${s * 3}px ${i % 3 === 0 ? C.green : C.purple}`,
+							background: i % 4 === 0 ? C.white : '#b48cff',
+							opacity: tw * 0.6,
+							boxShadow: `0 0 ${s * 3}px ${C.purple}`,
 						}}
 					/>
 				);
@@ -143,31 +120,31 @@ export const Particles: React.FC<{count?: number}> = ({count = 46}) => {
 	);
 };
 
-// Ráfaga de partículas desde un punto (victorias)
+// Ráfaga desde un punto (victorias)
 export const Burst: React.FC<{at: number; x: number; y: number; color?: string}> = ({at, x, y, color = C.green}) => {
 	const f = useCurrentFrame();
 	const t = f - at;
-	if (t < 0 || t > 40) return null;
+	if (t < 0 || t > 30) return null;
 	return (
 		<>
-			{new Array(36).fill(0).map((_, i) => {
-				const ang = (i / 36) * Math.PI * 2 + random(`b${at}${i}`) * 0.3;
-				const v = 18 + random(`v${at}${i}`) * 26;
-				const d = v * t * (1 - t / 80);
-				const s = 6 + random(`z${at}${i}`) * 10;
+			{new Array(28).fill(0).map((_, i) => {
+				const ang = (i / 28) * Math.PI * 2 + random(`b${at}${i}`) * 0.3;
+				const v = 14 + random(`v${at}${i}`) * 20;
+				const d = v * t * (1 - t / 60);
+				const s = 5 + random(`z${at}${i}`) * 7;
 				return (
 					<div
 						key={i}
 						style={{
 							position: 'absolute',
 							left: x + Math.cos(ang) * d,
-							top: y + Math.sin(ang) * d + t * t * 0.15,
+							top: y + Math.sin(ang) * d,
 							width: s,
-							height: s * (i % 2 ? 1 : 2.5),
-							background: i % 4 === 0 ? C.white : color,
+							height: s * (i % 2 ? 1 : 3),
+							background: i % 3 === 0 ? C.white : color,
 							borderRadius: 3,
-							rotate: `${ang * 57 + t * 12}deg`,
-							opacity: 1 - t / 40,
+							rotate: `${ang * 57 + 90}deg`,
+							opacity: 1 - t / 30,
 						}}
 					/>
 				);
@@ -176,27 +153,26 @@ export const Burst: React.FC<{at: number; x: number; y: number; color?: string}>
 	);
 };
 
-// Barrido de transición: franjas que cruzan la pantalla
+// Transición de marca: franja morada ancha y línea verde inclinadas que cruzan la pantalla
 export const Whip: React.FC<{at: number}> = ({at}) => {
 	const f = useCurrentFrame();
-	const t = f - at + 8;
-	if (t < 0 || t > 18) return null;
+	const t = f - at + 7;
+	if (t < 0 || t > 16) return null;
 	return (
 		<AbsoluteFill style={{pointerEvents: 'none', overflow: 'hidden'}}>
-			{[0, 1, 2, 3, 4].map((i) => {
-				const x = interpolate(t - i * 1.2, [0, 14], [1400, -1600], cl);
+			{[0, 1].map((i) => {
+				const x = interpolate(t - i * 2, [0, 13], [1300, -1700], {...cl, easing: Easing.inOut(Easing.cubic)});
 				return (
 					<div
 						key={i}
 						style={{
 							position: 'absolute',
-							top: -200,
-							bottom: -200,
+							top: -300,
+							bottom: -300,
 							left: x,
-							width: 260 - i * 30,
-							background: i % 2 ? C.green : C.purple,
-							rotate: '14deg',
-							opacity: 0.95,
+							width: i === 0 ? 900 : 120,
+							background: i === 0 ? C.purple : C.green,
+							transform: 'skewX(-14deg)',
 						}}
 					/>
 				);
@@ -205,49 +181,26 @@ export const Whip: React.FC<{at: number}> = ({at}) => {
 	);
 };
 
-// Entrada/salida de escena con barrido lateral, inclinación y desenfoque
-export const sceneStyle = (f: number, start: number, end: number, from: 'right' | 'zoom' = 'right'): React.CSSProperties => {
+// Entrada/salida de escena: deslizamiento corto con desenfoque de movimiento
+export const sceneStyle = (f: number, start: number, end: number): React.CSSProperties => {
 	const inP = ci(f, [start, start + 10], [0, 1], EASE);
-	const outP = ci(f, [end - 8, end], [0, 1], Easing.in(Easing.cubic));
-	if (from === 'zoom') {
-		return {
-			scale: `${interpolate(inP, [0, 1], [1.6, 1]) * interpolate(outP, [0, 1], [1, 0.7])}`,
-			opacity: Math.min(inP * 1.5, 1 - outP),
-			filter: `blur(${(1 - inP) * 14 + outP * 10}px)`,
-		};
-	}
+	const outP = ci(f, [end - 7, end], [0, 1], Easing.in(Easing.cubic));
 	return {
-		translate: `${(1 - inP) * 900 - outP * 900}px 0px`,
-		transform: `skewX(${(1 - inP) * -18 + outP * 18}deg)`,
-		filter: `blur(${(1 - inP) * 10 + outP * 10}px)`,
-		opacity: 1 - outP * 0.6,
+		translate: `${(1 - inP) * 220 - outP * 220}px 0px`,
+		opacity: Math.min(inP, 1 - outP),
+		filter: inP < 1 || outP > 0 ? `blur(${(1 - inP) * 8 + outP * 8}px)` : undefined,
 	};
 };
 
-// Texto con separación RGB (glitch)
+// Texto con separación RGB (glitch) solo en los golpes
 export const GlitchText: React.FC<{children: React.ReactNode; amount: number; style?: React.CSSProperties}> = ({children, amount, style}) => (
 	<div style={{position: 'relative', ...style}}>
-		<div style={{position: 'absolute', inset: 0, color: C.purple, translate: `${-amount}px 0px`, opacity: amount > 0.5 ? 0.9 : 0, mixBlendMode: 'screen'}}>{children}</div>
-		<div style={{position: 'absolute', inset: 0, color: C.green, translate: `${amount}px 0px`, opacity: amount > 0.5 ? 0.9 : 0, mixBlendMode: 'screen'}}>{children}</div>
+		{amount > 0.5 && (
+			<>
+				<div style={{position: 'absolute', inset: 0, color: C.purple, translate: `${-amount}px 0px`, opacity: 0.9}}>{children}</div>
+				<div style={{position: 'absolute', inset: 0, color: '#3ff0ff', translate: `${amount}px 0px`, opacity: 0.6}}>{children}</div>
+			</>
+		)}
 		<div style={{position: 'relative'}}>{children}</div>
 	</div>
 );
-
-// Líneas de escaneo y viñeta
-export const Overlay: React.FC = () => {
-	const f = useCurrentFrame();
-	const tension = f >= T.tension && f < T.r3;
-	const beat = tension ? Math.pow(Math.abs(Math.sin(((f - T.tension) / 30) * Math.PI)), 6) : 0;
-	return (
-		<AbsoluteFill style={{pointerEvents: 'none'}}>
-			<AbsoluteFill
-				style={{
-					backgroundImage: 'repeating-linear-gradient(0deg, rgba(0,0,0,0.18) 0px, rgba(0,0,0,0.18) 2px, transparent 2px, transparent 5px)',
-					backgroundPosition: `0px ${f * 2}px`,
-					opacity: 0.5,
-				}}
-			/>
-			<AbsoluteFill style={{background: `radial-gradient(ellipse at center, transparent ${tension ? 35 - beat * 8 : 55}%, rgba(0,0,0,${tension ? 0.85 : 0.6}) 100%)`}} />
-		</AbsoluteFill>
-	);
-};
