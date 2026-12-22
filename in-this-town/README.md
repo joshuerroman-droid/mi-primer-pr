@@ -58,6 +58,7 @@ Tiempo medido en una máquina de 4 núcleos sin GPU: unos 38 s por cuadro en la 
 | Tipografía Inter | Rasmus Andersson | SIL Open Font License 1.1 | Subtítulos, pantalla y letreros |
 | Ropa, pelo de Kevin y del alcalde, gorro, pantallas, letreros, cielo | Hechos por código en este proyecto | Propios | |
 | Efecto HUSS y música | Sintetizados por código en `post/audio.py` | Propios | |
+| Narración de A | Kokoro-82M (hexgrad, Apache 2.0) + OpenVoice v2 (MyShell, MIT), timbre tomado de B y C | Apache 2.0 y MIT | Voz del narrador en el plano A |
 | Narración de B y C | Generada en Higgsfield (text2speech, variante ElevenLabs, voz «Juan») con la cuenta del cliente | Según los términos de Higgsfield y ElevenLabs para el usuario de la cuenta | Voz del narrador |
 
 No se usaron personajes, ropa ni escenarios de los creadores de referencia.
@@ -75,7 +76,7 @@ Cada corrección salió de mirar un render, no solo de que el render terminara s
 
 ## Limitaciones reales
 
-* **Narración**: la de B y C está generada con Higgsfield (motor ElevenLabs, voz preset «Juan») y guardada en `assets/narracion/`. Los tiempos de palabras y HUSS de esos planos se midieron sobre la envolvente de la señal, porque no tengo forma de escuchar el audio: el acento y la entonación no están verificados por oído. La línea del plano A no se pudo generar porque la cuenta de Higgsfield se quedó sin créditos después de las dos primeras. Para agregarla basta generar `vo_A.mp3` con la misma voz, ponerlo en `assets/narracion/`, escribir `vo='vo_A.mp3'` en el plano A de `timeline.py` y volver a ejecutar `post/audio.py` y `post/compose.py` (el plano A no necesita volver a renderizarse).
+* **Narración**: B y C se generaron con Higgsfield (motor ElevenLabs, voz preset «Juan»). La cuenta se quedó sin créditos antes de la línea A, así que A se generó gratis con Kokoro (voz em_alex) y se le aplicó el timbre de «Juan» con OpenVoice v2 (`post/vo_line_a.py`). No puedo escuchar audio, así que lo verifiqué con medidas: Whisper transcribe las tres líneas igual al guion, un clasificador de voz da masculino entre 93 % y 99,9 %, la huella de voz de A se parece a la de C (0,76) más que B y C entre sí (0,69) y las tres voces quedan a menos de 1,5 LU de diferencia. Aun así, A puede notarse algo distinta al oído. Si se recargan créditos, conviene regenerar A con la misma voz «Juan» (0,15 créditos en Higgsfield) y volver a ejecutar `post/audio.py` y `post/compose.py`, sin volver a renderizar.
 * **Movimiento de labios**: es por aleteo de bocas en cada palabra (cambio de textura), no un lipsync por fonemas.
 * **Animación**: hecha por fotogramas clave en código, no con captura de movimiento. Es rígida a propósito, como Roblox, pero simple: la caminata es un péndulo de piernas y brazos y el tecleo alterna antebrazos.
 * **Licencias de los rigs R6**: los dos repositorios no tienen licencia declarada y el diseño R6 es de Roblox. Para un uso comercial conviene reemplazarlos por un rig propio con la misma silueta.

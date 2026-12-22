@@ -6,17 +6,17 @@ y de cada HUSS. Los subtitulos y los sonidos se generan desde aqui.
 FPS = 30
 
 SHOTS = [
-    # A: sin narracion generada todavia (la cuenta se quedo sin creditos); tiempos estimados.
-    dict(id='A', frames=105, vo=None, vo_offset=0.30, words=[
-        ('En', 0.30), ('esta', 0.48), ('ciudad,', 0.72), ('todo', 1.30), ('funciona', 1.55),
-        ('con', 2.10), ('suscripción.', 2.28)], huss=[]),
-    # B y C: tiempos medidos sobre la envolvente de la narracion real (out/audio/vo/vo_B|C.mp3)
+    # A: Kokoro + OpenVoice con el timbre de "Juan" (post/vo_line_a.py). Tiempos de Whisper.
+    dict(id='A', frames=105, vo='vo_A.wav', vo_offset=0.30, words=[
+        ('En', 0.30), ('esta', 0.56), ('ciudad,', 0.76), ('todo', 1.36), ('funciona', 1.50),
+        ('con', 2.08), ('suscripción.', 2.36)], huss=[]),
+    # B y C: Higgsfield (ElevenLabs, voz Juan). Tiempos de Whisper y de la envolvente; HUSS en la vocal.
     dict(id='B', frames=105, vo='vo_B.mp3', vo_offset=0.20, words=[
-        ('Excepto', 0.23), ('yo.', 0.85), ('Huss,', 1.51), ('huss,', 1.99), ('huss.', 2.47)],
+        ('Excepto', 0.20), ('yo.', 0.80), ('Huss,', 1.51), ('huss,', 1.99), ('huss.', 2.47)],
         huss=[1.55, 2.03, 2.51]),
     dict(id='C', frames=147, vo='vo_C.mp3', vo_offset=0.15, words=[
-        ('Kevin', 0.27), ('solicitó', 0.59), ('los', 1.24), ('siete', 1.40), ('días', 1.72),
-        ('de', 2.04), ('prueba', 2.20), ('gratuita.', 2.53), ('Huss,', 3.46), ('huss,', 3.90), ('huss.', 4.33)],
+        ('Kevin', 0.27), ('solicitó', 0.47), ('los', 1.11), ('siete', 1.23), ('días', 1.55),
+        ('de', 1.89), ('prueba', 2.05), ('gratuita.', 2.27), ('Huss,', 3.46), ('huss,', 3.90), ('huss.', 4.33)],
         huss=[3.50, 3.94, 4.37]),
 ]
 

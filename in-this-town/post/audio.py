@@ -142,7 +142,10 @@ def main():
         raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-f', 's16le', '-ac', '1', '-ar', str(SR), '-'],
                              capture_output=True, check=True).stdout
         v = np.frombuffer(raw, '<i2').astype(float) / 32768
-        v = v / (np.abs(v).max() + 1e-9) * 0.9
+        # mismo volumen percibido para las tres voces (vienen de motores distintos): RMS de la parte hablada
+        act = np.convolve(np.abs(v), np.ones(480) / 480, 'same') > 0.01
+        v = v * (0.11 / (np.sqrt(np.mean(v[act] ** 2)) + 1e-9))
+        v = np.tanh(v * 1.2) / 1.2                     # limita picos sin recortar
         a = int((TL.start_frame(s_['id']) / TL.FPS + s_['vo_offset']) * SR)
         voice[a:a + len(v)] += v[:max(0, n - a)]
     vact = np.convolve(np.abs(voice) > 0.02, np.ones(int(0.25 * SR)) / int(0.25 * SR), 'same') > 0.02
