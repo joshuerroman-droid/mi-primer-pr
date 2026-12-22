@@ -11,6 +11,8 @@ Tres planos renderizados en Blender 5.0.1 con Eevee, personajes R6 articulados, 
 
 El guion no se modificó. Los textos de cada plano son frases literales del guion aprobado.
 
+El video terminado y tres cuadros representativos están en `entregables/` (`in_this_town_v0.1.mp4`, `cuadro_1_ciudad.png`, `cuadro_2_narrador_huss.png`, `cuadro_3_kevin_huss.png`).
+
 ## Estructura
 
 ```
@@ -72,6 +74,7 @@ Cada corrección salió de mirar un render, no solo de que el render terminara s
 * Ciudad: con AgX los árboles salían celestes y el cielo gris. Se pasó a la transformación Standard, se tiñeron las hojas de verde, se agregaron nubes, un horizonte de árboles y manzanas lejanas.
 * Municipalidad: el monitor tapaba la cara de Kevin y luego mostraba la pantalla de canto. Se resolvió con dos cámaras y un corte. La pantalla salía lavada (se cambió a emisión pura) y escondía el botón (se corrigió la inclinación). Los letreros salían espejados. Los vecinos flotaban sobre sillas giradas al revés.
 * HUSS: al levantar el brazo hacia adelante se tapaba la cara, así que ahora sube hacia el costado. En el sonido, el espectrograma mostró chasquidos entre tramos del filtro del golpe de aire y se reemplazó por un fundido continuo.
+* Revisión final: se revisaron los cuadros de los tres HUSS de B y C (brazo arriba, golpe, zoom y cambio de cara, sin flotar ni atravesar el escritorio). Sobre el MP4 terminado, Whisper reconoce en orden todas las palabras del guion; los «huss» no los transcribe porque quedan bajo el efecto de sonido. El archivo es H.264 1080×1920 a 30 fps, dura 11,9 s y tiene un pico de −1 dB.
 * Luces: dos luces de área apuntaban al revés (iluminaban la pared y no al personaje) y generaban un halo en la ventana.
 
 ## Limitaciones reales
