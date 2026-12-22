@@ -1,6 +1,6 @@
 """Montaje final: une los planos A, B y C, dibuja subtitulos palabra por palabra y codifica el MP4.
 
-Uso: python post/compose.py [--narration out/audio/narration.wav]
+Uso: python post/compose.py   (la narracion ya viene en out/audio/mix_sfx_music.wav)
 Entrada:  out/frames/A|B|C/0001.png ...  (renders de Blender)
 Salida:   out/final/ (cuadros con subtitulos) y out/in_this_town_v0.1.mp4
 """

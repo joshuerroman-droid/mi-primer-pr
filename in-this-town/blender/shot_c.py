@@ -99,8 +99,8 @@ while f < hits[0] - 8:
 kev.pose(hits[0] - 8, **ARMS)
 # cara: concentrado, parpadeos, sorpresa al leer "prueba gratuita", HUSS con fuerza
 kev.face(1, 'focus'); kev.face(sec(0.9), 'focus_blink'); kev.face(sec(0.9) + 3, 'focus')
-kev.face(sec(2.05), 'surprised'); kev.pose(sec(2.0), Head=(-8, 0, 0)); kev.pose(sec(2.25), Head=(4, 6, 0))
-kev.face(sec(2.6), 'grin'); kev.pose(sec(2.75), Head=(-6, 0, 0))
+kev.face(sec(2.25), 'surprised'); kev.pose(sec(2.2), Head=(-8, 0, 0)); kev.pose(sec(2.45), Head=(4, 6, 0))
+kev.face(sec(2.95), 'grin'); kev.pose(sec(3.05), Head=(-6, 0, 0))
 for i, h in enumerate(hits):
     C.huss_press(kev, h, arm='Right', rest=ARMS['Right Upper Arm'], lower_rest=ARMS['Right Lower Arm'],
                  hit_face='press', after_face='grin')

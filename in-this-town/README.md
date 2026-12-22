@@ -1,13 +1,13 @@
 # vaGOD Studio · In This Town v0.1
 
-Prueba técnica de 11,8 s (1080×1920, 9:16, 30 fps) de «En esta ciudad, todo funciona con suscripción».
+Prueba técnica de 11,9 s (1080×1920, 9:16, 30 fps) de «En esta ciudad, todo funciona con suscripción».
 Tres planos renderizados en Blender 5.0.1 con Eevee, personajes R6 articulados, subtítulos palabra por palabra y sonido original.
 
 | Plano | Duración | Contenido | Texto del guion que cubre |
 |---|---|---|---|
 | A | 3,5 s (105 cuadros) | Vista elevada del barrio: calles, veredas, casas, faroles, árboles, autos en movimiento y 7 vecinos R6 caminando (incluye al narrador y a Kevin). Cámara de dron que desciende. | «En esta ciudad, todo funciona con suscripción.» |
-| B | 3,8 s (114 cuadros) | Primer plano frontal del narrador en su cuarto, tipo cámara web. Pasa de tranquilo a sonrisa ladeada con ceja arriba en «Excepto yo» y golpea Enter en cada HUSS, con golpe de zoom. | «Excepto yo. Huss, huss, huss.» |
-| C | 4,5 s (135 cuadros) | Municipalidad. Plano sobre el hombro con la pantalla «Prueba gratuita: 7 días / ACTIVAR PRUEBA» y corte a 3/4 frontal: Kevin teclea, se sorprende, sonríe y golpea Enter tres veces. | «Kevin solicitó los siete días de prueba gratuita. Huss, huss, huss.» |
+| B | 3,5 s (105 cuadros) | Primer plano frontal del narrador en su cuarto, tipo cámara web. Pasa de tranquilo a sonrisa ladeada con ceja arriba en «Excepto yo» y golpea Enter en cada HUSS, con golpe de zoom. | «Excepto yo. Huss, huss, huss.» |
+| C | 4,9 s (147 cuadros) | Municipalidad. Plano sobre el hombro con la pantalla «Prueba gratuita: 7 días / ACTIVAR PRUEBA» y corte a 3/4 frontal: Kevin teclea, se sorprende, sonríe y golpea Enter tres veces. | «Kevin solicitó los siete días de prueba gratuita. Huss, huss, huss.» |
 
 El guion no se modificó. Los textos de cada plano son frases literales del guion aprobado.
 
@@ -36,7 +36,6 @@ in-this-town/
 ```bash
 ./setup.sh                    # Python 3.11 + bpy 5.0.1 + numpy + pillow, librerías EGL y ffmpeg
 ./render_all.sh               # renders A, B y C, audio y out/in_this_town_v0.1.mp4
-./render_all.sh out/audio/narration.wav   # igual, mezclando una narración
 ```
 
 Un solo cuadro de control a media resolución:
@@ -45,7 +44,7 @@ Un solo cuadro de control a media resolución:
 cd blender && EGL_PLATFORM=surfaceless ../.venv/bin/python shot_b.py -- --preview --still 52 --samples 8
 ```
 
-Para resincronizar con una narración real se editan los tiempos de `blender/timeline.py`. Caras, golpes de Enter, golpes de zoom, sonido y subtítulos se recalculan desde ahí, y luego se vuelve a renderizar.
+Los tiempos de cada palabra y cada HUSS están en `blender/timeline.py`. Caras, golpes de Enter, golpes de zoom, sonido y subtítulos se recalculan desde ahí, y luego se vuelve a renderizar.
 
 Tiempo medido en una máquina de 4 núcleos sin GPU: unos 38 s por cuadro en la ciudad y entre 20 y 35 s en interiores, a 12 a 16 muestras.
 
@@ -59,6 +58,7 @@ Tiempo medido en una máquina de 4 núcleos sin GPU: unos 38 s por cuadro en la 
 | Tipografía Inter | Rasmus Andersson | SIL Open Font License 1.1 | Subtítulos, pantalla y letreros |
 | Ropa, pelo de Kevin y del alcalde, gorro, pantallas, letreros, cielo | Hechos por código en este proyecto | Propios | |
 | Efecto HUSS y música | Sintetizados por código en `post/audio.py` | Propios | |
+| Narración de B y C | Generada en Higgsfield (text2speech, variante ElevenLabs, voz «Juan») con la cuenta del cliente | Según los términos de Higgsfield y ElevenLabs para el usuario de la cuenta | Voz del narrador |
 
 No se usaron personajes, ropa ni escenarios de los creadores de referencia.
 
@@ -75,7 +75,7 @@ Cada corrección salió de mirar un render, no solo de que el render terminara s
 
 ## Limitaciones reales
 
-* **Narración**: no está incluida. ElevenLabs no tiene créditos en la cuenta y el uso de créditos de Higgsfield necesita aprobación. Los tiempos de las palabras en `timeline.py` son provisionales, estimados a ritmo natural. Cuando exista la voz hay que ajustar esos tiempos y volver a renderizar B y C para que la sincronía sea exacta.
+* **Narración**: la de B y C está generada con Higgsfield (motor ElevenLabs, voz preset «Juan») y guardada en `assets/narracion/`. Los tiempos de palabras y HUSS de esos planos se midieron sobre la envolvente de la señal, porque no tengo forma de escuchar el audio: el acento y la entonación no están verificados por oído. La línea del plano A no se pudo generar porque la cuenta de Higgsfield se quedó sin créditos después de las dos primeras. Para agregarla basta generar `vo_A.mp3` con la misma voz, ponerlo en `assets/narracion/`, escribir `vo='vo_A.mp3'` en el plano A de `timeline.py` y volver a ejecutar `post/audio.py` y `post/compose.py` (el plano A no necesita volver a renderizarse).
 * **Movimiento de labios**: es por aleteo de bocas en cada palabra (cambio de textura), no un lipsync por fonemas.
 * **Animación**: hecha por fotogramas clave en código, no con captura de movimiento. Es rígida a propósito, como Roblox, pero simple: la caminata es un péndulo de piernas y brazos y el tecleo alterna antebrazos.
 * **Licencias de los rigs R6**: los dos repositorios no tienen licencia declarada y el diseño R6 es de Roblox. Para un uso comercial conviene reemplazarlos por un rig propio con la misma silueta.

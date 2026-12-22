@@ -67,13 +67,13 @@ def talk(t0, t1, base, open_):
     f = sec(t0)
     while f < sec(t1):
         nar.face(f, open_); nar.face(f + 3, base); f += 6
-talk(0.25, 0.75, 'calm', 'calm_talk')
-talk(0.80, 1.05, 'smug', 'smug_talk')
-nar.face(sec(1.08), 'smug')
+talk(0.23, 0.82, 'calm', 'calm_talk')
+talk(0.85, 1.18, 'smug', 'smug_talk')
+nar.face(sec(1.21), 'smug')
 nar.pose(1, Head=(0, 0, 0), **{'Upper Torso': (0, 0, 0)})
-nar.pose(sec(0.8), Head=(0, 0, 0))
-nar.pose(sec(1.0), Head=(-4, 8, 6))     # inclina la cabeza con suficiencia
-nar.pose(sec(1.45), Head=(-2, 6, 4))
+nar.pose(sec(0.85), Head=(0, 0, 0))
+nar.pose(sec(1.05), Head=(-4, 8, 6))     # inclina la cabeza con suficiencia
+nar.pose(sec(1.35), Head=(-2, 6, 4))
 for i, h in enumerate(hits):
     C.huss_press(nar, h, arm='Right', rest=ARMS['Right Upper Arm'], lower_rest=ARMS['Right Lower Arm'],
                  hit_face='smug_huss', after_face='smug')

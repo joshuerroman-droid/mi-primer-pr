@@ -6,16 +6,18 @@ y de cada HUSS. Los subtitulos y los sonidos se generan desde aqui.
 FPS = 30
 
 SHOTS = [
-    dict(id='A', frames=105, words=[
+    # A: sin narracion generada todavia (la cuenta se quedo sin creditos); tiempos estimados.
+    dict(id='A', frames=105, vo=None, vo_offset=0.30, words=[
         ('En', 0.30), ('esta', 0.48), ('ciudad,', 0.72), ('todo', 1.30), ('funciona', 1.55),
         ('con', 2.10), ('suscripción.', 2.28)], huss=[]),
-    dict(id='B', frames=114, words=[
-        ('Excepto', 0.25), ('yo.', 0.80), ('Huss,', 1.70), ('huss,', 2.25), ('huss.', 2.80)],
-        huss=[1.70, 2.25, 2.80]),
-    dict(id='C', frames=135, words=[
-        ('Kevin', 0.25), ('solicitó', 0.60), ('los', 1.15), ('siete', 1.32), ('días', 1.65),
-        ('de', 1.95), ('prueba', 2.08), ('gratuita.', 2.45), ('Huss,', 3.05), ('huss,', 3.55), ('huss.', 4.05)],
-        huss=[3.05, 3.55, 4.05]),
+    # B y C: tiempos medidos sobre la envolvente de la narracion real (out/audio/vo/vo_B|C.mp3)
+    dict(id='B', frames=105, vo='vo_B.mp3', vo_offset=0.20, words=[
+        ('Excepto', 0.23), ('yo.', 0.85), ('Huss,', 1.51), ('huss,', 1.99), ('huss.', 2.47)],
+        huss=[1.55, 2.03, 2.51]),
+    dict(id='C', frames=147, vo='vo_C.mp3', vo_offset=0.15, words=[
+        ('Kevin', 0.27), ('solicitó', 0.59), ('los', 1.24), ('siete', 1.40), ('días', 1.72),
+        ('de', 2.04), ('prueba', 2.20), ('gratuita.', 2.53), ('Huss,', 3.46), ('huss,', 3.90), ('huss.', 4.33)],
+        huss=[3.50, 3.94, 4.37]),
 ]
 
 

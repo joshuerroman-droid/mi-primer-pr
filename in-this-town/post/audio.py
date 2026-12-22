@@ -1,9 +1,11 @@
 """Sonido original sintetizado con numpy: efecto HUSS (golpe de aire + tecla Enter) y musica de fondo.
 
 Uso: python post/audio.py   -> out/audio/sfx_huss.wav, out/audio/music.wav, out/audio/mix_sfx_music.wav
+La narracion se toma de assets/narracion/ segun timeline.py (clips generados con Higgsfield, voz Juan).
 Todo se genera por codigo: no hay muestras de terceros.
 """
 import os
+import subprocess
 import sys
 import wave
 
@@ -129,7 +131,24 @@ def main():
     mix = mix * 1.0
     music_ducked = mus[:n] * 0.22 * duck
     sfx = mix - mus[:n] * 0.22
-    final = music_ducked + sfx
+    # narracion: cada clip entra en su plano segun timeline.py; la musica baja mientras hay voz
+    voice = np.zeros(n)
+    for s_ in TL.SHOTS:
+        if not s_.get('vo'):
+            continue
+        p = os.path.join(ROOT, 'assets', 'narracion', s_['vo'])
+        if not os.path.exists(p):
+            print('falta', p); continue
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-f', 's16le', '-ac', '1', '-ar', str(SR), '-'],
+                             capture_output=True, check=True).stdout
+        v = np.frombuffer(raw, '<i2').astype(float) / 32768
+        v = v / (np.abs(v).max() + 1e-9) * 0.9
+        a = int((TL.start_frame(s_['id']) / TL.FPS + s_['vo_offset']) * SR)
+        voice[a:a + len(v)] += v[:max(0, n - a)]
+    vact = np.convolve(np.abs(voice) > 0.02, np.ones(int(0.25 * SR)) / int(0.25 * SR), 'same') > 0.02
+    vduck = np.convolve(np.where(vact, 0.55, 1.0), np.ones(int(0.08 * SR)) / int(0.08 * SR), 'same')
+    final = music_ducked * vduck + sfx * 0.8 + voice
+    final = final / (np.abs(final).max() + 1e-9) * 0.89   # pico a -1 dBFS
     # fundido de salida
     fo = int(0.6 * SR); final[-fo:] *= np.linspace(1, 0, fo)
     write_wav(os.path.join(OUT, 'mix_sfx_music.wav'), final)
