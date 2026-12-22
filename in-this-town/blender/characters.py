@@ -28,7 +28,8 @@ FACES = {
     'calm':      dict(eyes=3, brows=4, mouth=22, extra=0),
     'calm_talk': dict(eyes=3, brows=4, mouth=19, extra=0),
     'smug':      dict(eyes=2, brows=1, mouth=22, extra=0),
-    'smug_talk': dict(eyes=2, brows=1, mouth=20, extra=0),
+    'smug_talk': dict(eyes=2, brows=1, mouth=3, extra=0),
+    'smug_huss': dict(eyes=2, brows=1, mouth=14, extra=0),
     'blink':     dict(eyes=19, brows=4, mouth=22, extra=0),
     'happy':     dict(eyes=13, brows=3, mouth=4, extra=0),
     'grin':      dict(eyes=18, brows=3, mouth=18, extra=0),
@@ -636,3 +637,19 @@ def make_npc(i, faces=('calm', 'happy', 'smug')):
     ch = Character(f'npc{i}', st, hair=hair, seed=20 + i)
     ch.face(1, faces[i % len(faces)])
     return ch
+
+
+def huss_press(ch, hit_frame, arm='Right', rest=(-62, 0, 4), lower_rest=(-35, 0, 0), lift=48, hit_face='press', after_face=None):
+    """HUSS: el brazo sube y golpea la tecla Enter en hit_frame (el sonido va en ese cuadro)."""
+    up = f'{arm} Upper Arm'; lo = f'{arm} Lower Arm'
+    rx, ry, rz = rest; lx, ly, lz = lower_rest
+    ch.pose(hit_frame - 7, **{up: rest, lo: lower_rest})
+    side = 1 if arm == 'Right' else -1
+    ch.pose(hit_frame - 3, **{up: (rx - lift * 0.45, ry, rz + side * lift * 0.8), lo: (lx - 30, ly, lz)})   # brazo arriba y hacia el costado
+    ch.pose(hit_frame, **{up: (rx + 8, ry, rz), lo: (lx + 6, ly, lz)})                # golpe
+    ch.pose(hit_frame + 2, **{up: (rx + 4, ry, rz), lo: (lx + 2, ly, lz)})
+    ch.pose(hit_frame + 6, **{up: rest, lo: lower_rest})
+    ch.pose(hit_frame - 3, **{'Head': (6, 0, 0)}); ch.pose(hit_frame, **{'Head': (-7, 0, 0)}); ch.pose(hit_frame + 6, **{'Head': (0, 0, 0)})
+    ch.face(hit_frame - 2, hit_face)
+    if after_face:
+        ch.face(hit_frame + 5, after_face)
