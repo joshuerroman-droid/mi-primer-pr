@@ -4,8 +4,10 @@ pistas (tiempo, valor) que se evaluan por cuadro. Para ahorrar render:
   * planos con camara fija: los personajes se animan en doses (12 poses por segundo) y el
     movimiento de camara es un zoom digital a 24 fps en el montaje;
   * si nada cambio respecto a un cuadro ya hecho del mismo plano, se copia en lugar de renderizar.
-Opciones: --planos A1,B1  --quieto ID:seg,ID:seg (fotos de control)  --final (1080x1920, sin doses)
-          --samples n  --blend archivo.blend (guarda el proyecto con la animacion en keyframes)"""
+Opciones: --planos A1,B1  --quieto ID:seg,ID:seg (fotos de control)  --ndc (encuadre en numeros, sin render)
+          --final (1080x1920, sin doses, zoom hecho con la camara)  --samples n  --rapido (fotos chicas)
+          --rehacer (ignora los cuadros que ya estan en disco; sin esto, un render interrumpido se retoma)
+          --blend archivo.blend (guarda el proyecto con la animacion en keyframes)"""
 import math, os, shutil, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path[:0] = [HERE, os.path.join(ROOT, 'blender')]
@@ -17,14 +19,21 @@ import escaleta as E
 def _arg(n, d=None):
     return sys.argv[sys.argv.index(n) + 1] if n in sys.argv else d
 FINAL = '--final' in sys.argv
-SAMPLES = int(_arg('--samples', 16 if FINAL else 5))
-OUT = os.path.join(ROOT, 'out', 'v2', 'final' if FINAL else 'previo')
+RAPIDO = '--rapido' in sys.argv
+REHACER = '--rehacer' in sys.argv                          # sin esto, los cuadros que ya estan en disco se conservan
+SAMPLES = int(_arg('--samples', 16 if FINAL else 2 if RAPIDO else 5))
+OUT = os.path.join(ROOT, 'out', 'v2', 'final' if FINAL else 'animatica' if RAPIDO else 'previo')
 
 SENT = {'L L': (-88, 0, -4), 'R L': (-88, 0, 4)}
 MESA = {'Left Upper Arm': (-62, 0, -4), 'Right Upper Arm': (-62, 0, 4), 'Left Lower Arm': (-35, 0, 0), 'Right Lower Arm': (-35, 0, 0)}
 RODILLAS = {'Left Upper Arm': (-24, 0, -4), 'Right Upper Arm': (-24, 0, 4), 'Left Lower Arm': (-10, 0, 0), 'Right Lower Arm': (-10, 0, 0)}
 PARADO = {'L L': (0, 0, 0), 'R L': (0, 0, 0), 'Left Upper Arm': (0, 0, -3), 'Right Upper Arm': (0, 0, 3), 'Left Lower Arm': (0, 0, 0),
           'Right Lower Arm': (0, 0, 0), 'Head': (0, 0, 0), 'Upper Torso': (0, 0, 0)}
+
+def _entero(ruta):
+    """el PNG existe y termino de escribirse"""
+    if not os.path.exists(ruta) or os.path.getsize(ruta) < 100: return False
+    with open(ruta, 'rb') as f: f.seek(-12, 2); return b'IEND' in f.read()
 
 def _val(keys, t, paso=False):
     if t <= keys[0][0]: return keys[0][1]
@@ -38,10 +47,16 @@ def _val(keys, t, paso=False):
 class Plano:
     def __init__(s, esc, pid):
         s.e, s.d, s.id = esc, E.PLANOS[pid], pid
-        s.tr, s.on, s.unos, s.mov, s.dof = {}, [], [], False, None
+        s.tr, s.on, s.unos, s.mov, s.dof, s.nuca, s.fuera = {}, [], [], False, None, [], []
     def rel(s, t): return t - s.d['t']                       # tiempo global del audio -> tiempo del plano
     def _k(s, key, t, v): s.tr.setdefault(key, []).append((t, v)); s.tr[key].sort(key=lambda x: x[0])
     def usa(s, *obs): s.on += obs; return s
+    def espalda(s, *chs): s.nuca += chs                     # vistos por detras: sin plano de cara (asoman las cejas)
+    def quita(s, *obs): s.fuera += obs                      # muebles que estorban en este plano
+    def tono(s, luz, *kv):
+        """cambia una luz por pasos: (t, energia, (r, g, b))"""
+        for t, e, c in kv: s._k(('l', luz), t, (e, *c))
+    def sol(s, az, elev=40): s.tr[('s',)] = [(0, (az, elev))]
     def pose(s, ch, t, **b):
         if ch not in s.on: s.on.append(ch)
         for n, v in b.items(): s._k(('b', ch, n), t, tuple(float(x) for x in v))
@@ -85,13 +100,14 @@ class Escena:
         city._protos.clear(); city.render_settings(samples=SAMPLES); s.sc.render.fps = E.FPS
         ev = s.sc.eevee
         if not FINAL:
-            s.sc.render.resolution_percentage = 50; ev.shadow_ray_count = 1; ev.shadow_step_count = 3
+            s.sc.render.resolution_percentage = 25 if RAPIDO else 50; ev.shadow_ray_count = 1; ev.shadow_step_count = 3
+        s.sc.render.use_simplify = True; s.sc.render.simplify_subdivision_render = 2 if FINAL else 1
         s.cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); s.sc.collection.objects.link(s.cam); s.sc.camera = s.cam
         s.cam.data.clip_end = 2000 if exterior else 400
-        s.planos, s.chs, s.props = [], [], []; s.base_z = {}; s.t0 = time.time()
-        s.key = None
+        s.planos, s.chs, s.props, s.fijos, s.luces, s.luzsol = [], [], [], [], {}, None; s.t0 = time.time()
     def plano(s, pid): p = Plano(s, pid); s.planos.append(p); return p
-    def actor(s, ch): C.disable_ik(ch); s.chs.append(ch); return ch
+    def actor(s, ch):
+        C.disable_ik(ch); ch.face_mat.node_tree.animation_data_clear(); s.chs.append(ch); return ch
     def prop(s, o): s.props.append(o); return o
     def lamina(s, k, loc, w, rot=0.0, tilt=0.0, emite=1.0, prop=False, alfa=False):
         """imagen de graficos.py en un plano; rot 0 se lee desde -Y"""
@@ -105,9 +121,10 @@ class Escena:
         o = R.screen_plane(m, loc, w, h, rot_z=rot, tilt=tilt)
         if prop: s.props.append(o)
         return o
-    def mueble(s, n, cx, cy, rot=0, e=8.0, z=0.0, prop=False, kit='furniture'):
+    def mueble(s, n, cx, cy, rot=0, e=8.0, z=0.0, prop=False, kit='furniture', var=None, tinte=None):
         """mueble centrado en (cx, cy); devuelve el objeto y la altura superior"""
-        co = city.proto(f'{kit}/{n}', e)
+        co = city.proto(f'{kit}/{n}', e, variant=var)
+        for a, c in (tinte or {}).items(): R.tint(co, a, c)
         mundo = lambda o: (mundo(o.parent) @ o.matrix_parent_inverse @ o.matrix_basis) if o.parent else o.matrix_basis.copy()
         pts = []
         for o in co.all_objects:
@@ -125,8 +142,9 @@ class Escena:
             pb = ch.rig.pose.bones[n]; pb.rotation_mode = 'XYZ'; pb.rotation_euler = [math.radians(a) for a in v]
         ch.root.location.z = 0; bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); leg = ch.o['Left Leg'].evaluated_get(dg)
         return asiento - min((leg.matrix_world @ v.co).z for v in leg.data.vertices) + .04
+    def fijo(s, o): s.fijos.append(o); return o              # mueble que algun plano puede ocultar con quita()
     def luz(s, loc, size, e, color=(1, .97, .92), rot=(0, 0, 0), sombra=True):
-        o = R.area_light(loc, size, e, color, tuple(math.radians(a) for a in rot)); o.data.use_shadow = sombra; return o
+        o = R.area_light(loc, size, e, color, tuple(math.radians(a) for a in rot)); o.data.use_shadow = sombra; s.luces[o] = (e, *color); return o
     # ------------------------------------------------ evaluacion
     def _hide(s, o, h):
         if isinstance(o, C.Character): o = o.o['_coll']
@@ -136,6 +154,9 @@ class Escena:
         firma = []
         vis = {id(o) for o in p.on}
         for o in s.chs + s.props: s._hide(o, id(o) not in vis)
+        for o in s.fijos: s._hide(o, o in p.fuera)
+        for ch in s.chs: ch.o['Face'].hide_render = ch in p.nuca
+        for o, d in s.luces.items(): e_, *c_ = _val(p.tr[('l', o)], t, True) if ('l', o) in p.tr else d; o.data.energy = e_; o.data.color = c_
         for k, v in p.tr.items():
             if k[0] == 'b':
                 r = _val(v, t); pb = k[1].rig.pose.bones[k[2]]; pb.rotation_mode = 'XYZ'; pb.rotation_euler = [math.radians(a) for a in r]
@@ -149,22 +170,57 @@ class Escena:
                 for n, nd in k[1].face_nodes.items(): nd.image_user.frame_offset = f.get(n, 0)
             elif k[0] == 'c':
                 r = _val(v, t); s.cam.location = r[:3]; s.cam.rotation_euler = (Vector(r[3:6]) - Vector(r[:3])).to_track_quat('-Z', 'Y').to_euler(); s.cam.data.lens = r[6]
+                if FINAL and p.d['zoom'] and not s.crudo: s.cam.data.lens = r[6] * E.zoom(p.d, t)
             elif k[0] == 'o':
                 r = _val(v, t); k[1].location = r[:3]; k[1].rotation_euler.z = math.radians(r[3])
             elif k[0] == 'v':
                 r = _val(v, t, True); s._hide(k[1], not r)
+            elif k[0] == 'l': r = _val(v, t, True)
+            elif k[0] == 's':
+                r = v[0][1]; s.luzsol.rotation_euler = (math.radians(90 - r[1]), 0, math.radians(r[0]))
             else: continue
             firma.append(r if isinstance(r, (str, bool)) else tuple(round(x, 3) for x in r))
         for k, v in p.tr.items():
             if k[0] == 'w':
                 per, amp, fase = v; x = amp * math.sin(2 * math.pi * t / per + fase); firma.append(round(x, 2)); bo = k[1].rig.pose.bones
                 for n, a, z in (('L L', x, 0), ('R L', -x, 0), ('Left Upper Arm', -.8 * x, -3), ('Right Upper Arm', .8 * x, 3)): bo[n].rotation_euler = (math.radians(a), 0, math.radians(z))
+        # respiracion: nadie queda congelado, tampoco cuando escucha
+        for i, ch in enumerate(s.chs):
+            if id(ch) in vis:
+                w = 2 * math.pi * t / 2.6 + i * 1.9; m = 0.25 if ('w', ch) in p.tr else 1.0
+                for n, a, f in (('Upper Torso', (.7, 0, .35), 0.0), ('Head', (1.0, 0, .8), .9), ('Left Upper Arm', (1.1, 0, -.7), .5), ('Right Upper Arm', (1.1, 0, .7), .8)):
+                    pb = ch.rig.pose.bones[n]; pb.rotation_mode = 'XYZ'; k = ('b', ch, n)
+                    if ('w', ch) in p.tr and 'Arm' in n: continue
+                    b = _val(p.tr[k], t) if k in p.tr else (0, 0, 0); q = m * math.sin(w + f)
+                    pb.rotation_euler = [math.radians(x + y * q) for x, y in zip(b, a)]
+                firma.append(round(math.sin(w), 2))
         d = s.cam.data.dof; d.use_dof = p.dof is not None
         if p.dof: d.focus_object, d.aperture_fstop = p.dof
         return tuple(firma)
+    crudo = False
+    def ndc(s, ps):
+        """donde cae cada cabeza y cada cartel en el cuadro: x e y de 0 a 1 desde arriba a la izquierda"""
+        from bpy_extras.object_utils import world_to_camera_view as W
+        for p in ps:
+            for t in (0.0, p.d['dur'] * .5, p.d['dur'] - .05):
+                s.aplica(p, t); bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); out = []
+                for o in [c for c in s.chs if c in p.on] + [q for q in p.on if not isinstance(q, C.Character)] + [q for q in bpy.context.scene.objects if q.name.startswith('screen')]:
+                    if isinstance(o, C.Character): e = o.o['Head'].evaluated_get(dg); n = o.tag
+                    else:
+                        if o.hide_render or o.type != 'MESH' or not o.name.startswith('screen'): continue
+                        e = o.evaluated_get(dg); n = o.data.materials[0].name if o.data.materials else o.name
+                    q = [W(s.sc, s.cam, e.matrix_world @ Vector(c)) for c in e.bound_box]
+                    if max(v.z for v in q) < 0: continue
+                    x0, x1, y0, y1 = min(v.x for v in q), max(v.x for v in q), 1 - max(v.y for v in q), 1 - min(v.y for v in q)
+                    if x1 < 0 or x0 > 1 or y1 < 0 or y0 > 1: 
+                        if isinstance(o, C.Character): out.append(f'{n} FUERA')
+                        continue
+                    out.append(f'{n} x{x0:.2f}-{x1:.2f} y{y0:.2f}-{y1:.2f}')
+                print('NDC', p.id, f'{t:.2f}', ' | '.join(dict.fromkeys(out)), flush=True)
     def listo(s):
         print(f'ESCENA {s.n} lista en {time.time() - s.t0:.0f}s', flush=True)
         sel = _arg('--planos'); ps = [p for p in s.planos if not sel or p.id in sel.split(',')]; sc = s.sc
+        if '--ndc' in sys.argv: s.ndc(ps)
         if _arg('--quieto'):
             for x in _arg('--quieto').split(','):
                 pid, t = x.split(':'); p = next((q for q in s.planos if q.id == pid), None)
@@ -172,6 +228,7 @@ class Escena:
                 s.aplica(p, float(t)); sc.frame_set(1); sc.render.filepath = f'{ROOT}/out/v2/qc/{pid}_{float(t):.2f}.png'; q = time.time(); bpy.ops.render.render(write_still=True); print('QC', x, f'{time.time() - q:.1f}s', flush=True)
             return
         if _arg('--blend'): return s.blend(ps, _arg('--blend'))
+        if '--ndc' in sys.argv: return
         os.makedirs(OUT, exist_ok=True); n = 0; tt = time.time()
         for p in ps:
             visto = {}; q = time.time(); m = 0
@@ -179,6 +236,7 @@ class Escena:
                 j = f - p.d['a']; t = j / E.FPS
                 if not FINAL and not p.mov and not any(a <= t <= b for a, b in p.unos): t = (j - j % 2) / E.FPS
                 fi = s.aplica(p, t); dst = f'{OUT}/{f:04d}.png'
+                if not REHACER and _entero(dst): visto.setdefault(fi, dst); continue          # retoma un render interrumpido
                 if fi in visto: shutil.copyfile(visto[fi], dst); continue
                 sc.frame_set(1); sc.render.filepath = dst; bpy.ops.render.render(write_still=True); visto[fi] = dst; m += 1
             n += m; print(f'PLANO {p.id}: {p.d["b"] - p.d["a"]} cuadros, {m} renderizados, {time.time() - q:.0f}s', flush=True)

@@ -73,6 +73,10 @@ def dibujar(k):
         im = Image.new('RGB', (560, 560), (250, 249, 244)); d = ImageDraw.Draw(im); d.rectangle([0, 0, 560, 150], fill=(28, 74, 140)); _t(d, (280, 76), 'AÑO', K, 100, (255, 255, 255)); _t(d, (280, 350), k[4:], K, 330, INK); return im
     if k == 'vela24':
         im = Image.new('RGBA', (300, 260), (0, 0, 0, 0)); d = ImageDraw.Draw(im); d.text((150, 130), '24', font=F(K, 220), fill=(255, 214, 64, 255), anchor='mm', stroke_width=14, stroke_fill=(200, 60, 90, 255)); return im
+    if k == 'sol': return cartel([('SOL', .27, 130, INK, K), ('Incluido en', .57, 60, INK, M), ('Plan Premium', .78, 74, (28, 74, 140), B)], (620, 500), (250, 205, 70), INK)
+    if k == 'foto':                                              # retrato anual de Kevin: la foto sale de un render del propio proyecto
+        im = Image.new('RGB', (420, 500), (92, 60, 36)); d = ImageDraw.Draw(im); d.rectangle([24, 24, 395, 475], fill=(250, 247, 238))
+        f = Image.open(os.path.join(ROOT, 'assets/propios/foto_kevin.png')).convert('RGB').resize((320, 330)); im.paste(f, (50, 50)); _t(d, (210, 428), '24', K, 84, INK); return im
     if k == 'vagod_v': return vagod(True)
     if k == 'vagod_h': return vagod(False)
     raise KeyError(k)

@@ -31,5 +31,10 @@ PLANOS = {}
 for k, (pid, esc, t, z) in enumerate(P):
     a = round(t * FPS); b = round((P[k + 1][2] if k + 1 < len(P) else TOTAL) * FPS)
     PLANOS[pid] = dict(id=pid, esc=esc, a=a, b=b, t=a / FPS, dur=(b - a) / FPS, zoom=z)
+def zoom(d, t):
+    """zoom suave del plano en el tiempo t (1.0 = encuadre original)"""
+    if not d['zoom']: return 1.0
+    u = min(1.0, max(0.0, t / d['dur'])); u = u * u * (3 - 2 * u) * .5 + u * .5
+    return d['zoom'][0] + (d['zoom'][1] - d['zoom'][0]) * u
 if __name__ == '__main__':
     for p in PLANOS.values(): print(p['id'], p['esc'], p['a'], p['b'], round(p['dur'], 2))
