@@ -89,7 +89,7 @@ def hoja(): n = int(.09 * SR); z = bp(rng.standard_normal(n), 1800, 7500) * np.s
 def efectos():
     x = np.zeros((N, 2)); t = lambda p, s=0.0: P[p]['t'] + s
     for i in (2, 10, 16, 23):
-        for h in E.HITS[i]: pon(x, h, tecla(True), db(-15))              # la tecla Enter, debajo de la exhalacion
+        for h in E.HITS[i]: pon(x, h - .012, tecla(True), db(-19))       # la tecla Enter, debajo de la exhalacion y apenas antes
     for pid, per, v in (('C1', .66, -30), ('E1', .66, -31), ('O1', .70, -30)):  # pasos en cada apoyo
         k = 0
         while (k + .5) * per / 2 < P[pid]['dur']: pon(x, t(pid, (k + .5) * per / 2), paso(), db(v), .12 * (-1) ** k); k += 1
@@ -109,7 +109,7 @@ def ambiente():
     r = lambda lo, hi: np.stack([bp(rng.standard_normal(N), lo, hi) for _ in (0, 1)], 1); norm = lambda y: y / np.sqrt((y ** 2).mean())
     tt = np.arange(N) / SR; calle = norm(r(90, 700)) * (1 + .3 * np.sin(2 * np.pi * .23 * tt))[:, None]; sala = norm(r(70, 380)); oficina = norm(r(110, 900))
     sil = np.clip(np.sin(2 * np.pi * 3.7 * tt) + np.sin(2 * np.pi * 2.3 * tt + 1) + .4 * np.sin(2 * np.pi * .7 * tt), 0, 2); voces = norm(r(220, 1100)) * sil[:, None]
-    niv = dict(ciudad=((calle, -47),), cuarto=((sala, -54),), hospital=((sala, -52),), muni=((oficina, -51), (voces, -55)), concejo=((sala, -49), (voces, -57)), sala=((sala, -53),), marca=())
+    niv = dict(ciudad=((calle, -42),), cuarto=((sala, -48),), hospital=((sala, -46),), muni=((oficina, -46), (voces, -49)), concejo=((sala, -44), (voces, -51)), sala=((sala, -47),), marca=())
     x = np.zeros((N, 2)); f = int(.03 * SR)
     for p in P.values():
         a, z = int(p['t'] * SR), int((p['t'] + p['dur']) * SR); g = np.ones(z - a); g[:f] = np.linspace(0, 1, f); g[-f:] = np.linspace(1, 0, f)
@@ -136,14 +136,14 @@ def main():
     os.makedirs(OUT, exist_ok=True); v = voz(); m, fx, am = musica(), efectos(), ambiente()
     # la musica baja cuando hay voz y respira en las pausas
     act = np.convolve(np.abs(v), np.ones(960) / 960, 'same') > .012; k = int(.16 * SR); hab = np.convolve(np.convolve(act, np.ones(k) / k, 'same') > .05, np.ones(k) / k, 'same')
-    g = db(-19.0) * (1 - hab) + db(-24.5) * hab
+    g = db(-15.5) * (1 - hab) + db(-19.5) * hab
     for i in (2, 10, 16): 
         for h in E.HITS[i]: a, z = int((h - .06) * SR), int((h + .22) * SR); g[a:z] *= .6
-    g = np.convolve(g, np.ones(2400) / 2400, 'same'); g[int(P['FIN']['t'] * SR):] = db(-13)
+    g = np.convolve(g, np.ones(2400) / 2400, 'same'); g[int(P['FIN']['t'] * SR):] = db(-11)
     mm = m * g[:, None]; mix = v[:, None] * [1, 1] * .92 + mm + fx + am
     for n, x in (('musica', mm), ('efectos', fx), ('ambiente', am)): sf.write(os.path.join(OUT, n + '.wav'), x.astype('f4'), SR, subtype='FLOAT')
     sf.write(os.path.join(OUT, 'pre.wav'), mix.astype('f4'), SR, subtype='FLOAT')
-    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', os.path.join(OUT, 'pre.wav'), '-af', 'alimiter=limit=0.84:attack=2:release=50:level=disabled', '-ar', str(SR), '-c:a', 'pcm_s16le', os.path.join(OUT, 'mezcla.wav')], check=True)
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', os.path.join(OUT, 'pre.wav'), '-af', 'volume=2.9dB,alimiter=limit=0.84:attack=2:release=50:level=disabled', '-ar', str(SR), '-c:a', 'pcm_s16le', os.path.join(OUT, 'mezcla.wav')], check=True)
     r = subprocess.run(['ffmpeg', '-hide_banner', '-i', os.path.join(OUT, 'mezcla.wav'), '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr.split('Summary:')[-1]
     print(' '.join(r.split()))
     e = lambda x: 20 * np.log10(np.sqrt((x[hab > .9] ** 2).mean()) + 1e-9)

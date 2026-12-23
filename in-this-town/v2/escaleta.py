@@ -2,7 +2,7 @@
 import json, os
 FPS = 24
 TOTAL = 60.0
-L = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tiempos.json')))
+L = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tiempos.json'), encoding='utf-8'))
 def ini(i): return L[i]['t0']
 def fin(i): return L[i]['t1']
 def pal(i, w): return next(t for x, t in L[i]['words'] if x.lower().startswith(w.lower()))

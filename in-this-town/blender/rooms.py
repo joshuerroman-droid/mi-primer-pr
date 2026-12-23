@@ -9,8 +9,8 @@ from mathutils import Vector
 import city
 
 ROOT = city.ROOT
-FONT_B = '/usr/share/fonts/opentype/inter/Inter-Bold.otf'
-FONT_R = '/usr/share/fonts/opentype/inter/Inter-Medium.otf'
+FONT_B = os.path.join(ROOT, 'assets', 'fuentes', 'Inter-Bold.otf')
+FONT_R = os.path.join(ROOT, 'assets', 'fuentes', 'Inter-Medium.otf')
 WALL_S = 8.0   # pared de Kenney: 1 x 1.29 -> 8 x 10.3
 
 

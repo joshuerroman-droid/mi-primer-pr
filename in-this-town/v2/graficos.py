@@ -2,8 +2,7 @@
 import os
 from PIL import Image, ImageDraw, ImageFont
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-B, M = '/usr/share/fonts/opentype/inter/Inter-Bold.otf', '/usr/share/fonts/opentype/inter/Inter-Medium.otf'
-K = '/usr/share/fonts/opentype/inter/Inter-Black.otf'
+B, M, K = (os.path.join(ROOT, 'assets/fuentes', f'Inter-{p}.otf') for p in ('Bold', 'Medium', 'Black'))
 MARCA = os.path.join(ROOT, 'assets/marca/Unbounded-ExtraBold.ttf')
 F = lambda p, s: ImageFont.truetype(p, s)
 INK = (30, 34, 44)

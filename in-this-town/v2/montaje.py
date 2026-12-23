@@ -3,7 +3,7 @@ Uso: python montaje.py            -> preliminar 540x960 desde out/v2/previo
      python montaje.py --final    -> 1080x1920 desde out/v2/final (ahi el zoom ya lo hizo la camara)
      --hoja  solo genera hojas de contacto del montaje, sin codificar
 Tambien escribe subtitulos_v0.2.srt con los mismos cortes que se ven en pantalla."""
-import math, os, subprocess, sys
+import math, os, shutil, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); sys.path.insert(0, HERE)
@@ -11,9 +11,10 @@ import escaleta as E, guion
 FINAL = '--final' in sys.argv
 W, H = (1080, 1920) if FINAL else (540, 960); K = W / 1080
 SRC = os.path.join(ROOT, 'out', 'v2', 'final' if FINAL else 'previo'); SAL = os.path.join(ROOT, 'out', 'v2')
-FUENTE = '/usr/share/fonts/opentype/inter/Inter-Black.otf'; MARCA = os.path.join(ROOT, 'assets/marca/Unbounded-ExtraBold.ttf')
+FUENTE = os.path.join(ROOT, 'assets/fuentes/Inter-Black.otf'); MARCA = os.path.join(ROOT, 'assets/marca/Unbounded-ExtraBold.ttf')
 BLANCO, AMARILLO, TINTA = (255, 255, 255), (255, 214, 64), (14, 14, 18)
-CY, TAM, BORDE = .715, 94, 11            # centro vertical, cuerpo y contorno (medidas sobre 1080)
+CY, TAM, BORDE = .705, 88, 11            # centro vertical, cuerpo y contorno (medidas sobre 1080)
+ANCHO = .75                              # ancho util: deja libre la columna de botones de TikTok (unos 140 px a la derecha)
 HUSS = '*Huss,*|*huss,*|*huss.*'
 # '|' separa lo que aparece junto; *asteriscos* marcan las unicas palabras destacadas
 TROZOS = ['En esta ciudad,|todo funciona|con *suscripción.*', 'Excepto *yo.*', HUSS, 'Mi amigo Kevin|nació durante|una *promoción*|del Día de la Madre.',
@@ -40,19 +41,19 @@ def pista():
 _f = {}
 def fuente(s, p=FUENTE): return _f.setdefault((s, p), ImageFont.truetype(p, s))
 
-def espacio(f): return f.getlength(' ') + BORDE * K * .9          # el contorno se come parte del espacio entre palabras
+def espacio(f): return f.getlength(' ') + BORDE * K * 1.3          # el contorno se come parte del espacio entre palabras
 
 def renglones(b, s):
-    """una o dos lineas equilibradas que quepan en el ancho util"""
-    f = fuente(s); esp = espacio(f); an = [f.getlength(w) for w, _, _ in b]; util = W * .86
-    tot = lambda a, z: sum(an[a:z]) + esp * (z - a - 1)
-    if tot(0, len(b)) <= util: return [(0, len(b))]
+    """una linea si cabe (o si cabe achicando muy poco la letra); si no, dos lineas equilibradas"""
+    f = fuente(s); esp = espacio(f); an = [f.getlength(w) for w, _, _ in b]; tot = lambda a, z: sum(an[a:z]) + esp * (z - a - 1)
+    if len(b) == 1 or tot(0, len(b)) <= W * ANCHO * 1.09: return [(0, len(b))]
     c = min(range(1, len(b)), key=lambda m: max(tot(0, m), tot(m, len(b)))); return [(0, c), (c, len(b))]
 
 def subtitulo(im, b, t):
     huss = b[0][0].lower().startswith('huss'); s = round((TAM + (22 if huss else 0)) * K); edad = (t - b[0][2] + .02) * E.FPS
-    while max(sum(fuente(s).getlength(w) for w, _, _ in b[a:z]) + espacio(fuente(s)) * (z - a - 1) for a, z in renglones(b, s)) > W * .90: s -= 1
-    f = fuente(s); rs = renglones(b, s); alto = s * 1.16; d = ImageDraw.Draw(im); y = H * CY - alto * (len(rs) - 1) / 2
+    rs = renglones(b, s)
+    while max(sum(fuente(s).getlength(w) for w, _, _ in b[a:z]) + espacio(fuente(s)) * (z - a - 1) for a, z in rs) > W * ANCHO: s -= 1
+    f = fuente(s); alto = s * 1.16; d = ImageDraw.Draw(im); y = H * CY - alto * (len(rs) - 1) / 2
     for a, z in rs:
         x = W / 2 - (sum(f.getlength(w) for w, _, _ in b[a:z]) + espacio(f) * (z - a - 1)) / 2
         for w, dest, tw in b[a:z]:
@@ -81,6 +82,13 @@ def color(im, p, j):
         fl = {0: .75, 1: .45, 2: .2}.get(j, 0) if p['id'] == 'H1' else 0; x = x * (1 - fl) + 255 * fl; im = Image.fromarray(np.clip(x, 0, 255).astype('u1'))
     elif p['id'] == 'C1' and j < 2: im = Image.blend(im, Image.new('RGB', im.size, (255, 255, 255)), (.45, .2)[j])
     return im
+
+def ffmpeg():
+    """el ffmpeg del sistema o, si no hay, el que trae el paquete imageio-ffmpeg"""
+    if shutil.which('ffmpeg'): return 'ffmpeg'
+    import imageio_ffmpeg; return imageio_ffmpeg.get_ffmpeg_exe()
+def mezcla():
+    p = os.path.join(SAL, 'audio', 'mezcla.wav'); return p if os.path.exists(p) else os.path.join(ROOT, 'entregables', 'v0.2', 'mezcla_v0.2.wav')
 
 HITS = [h for i in E.HITS for h in E.HITS[i]]
 def cuadro(f, tr):
@@ -114,7 +122,7 @@ def main():
         for i, (pid, f) in enumerate(fs): im = cuadro(f, tr).resize((w, h), Image.LANCZOS); ImageDraw.Draw(im).text((4, 3), f'{pid} {f}', fill=(255, 0, 0)); S.paste(im, (i % c * w, i // c * h))
         S.save(os.path.join(SAL, 'hoja_montaje.png')); print('faltan', len(faltan)); return
     dst = os.path.join(SAL, 'in_this_town_v0.2_1080x1920.mp4' if FINAL else 'in_this_town_v0.2_preliminar_540x960.mp4')
-    q = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(E.FPS), '-i', '-', '-i', os.path.join(SAL, 'audio', 'mezcla.wav'),
+    q = subprocess.Popen([ffmpeg(), '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(E.FPS), '-i', '-', '-i', mezcla(),
         '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-profile:v', 'high', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
         '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-t', str(E.TOTAL), '-movflags', '+faststart', dst], stdin=subprocess.PIPE)
     for f in range(n): q.stdin.write(cuadro(f, tr).tobytes())

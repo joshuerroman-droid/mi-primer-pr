@@ -242,27 +242,50 @@ class Escena:
             n += m; print(f'PLANO {p.id}: {p.d["b"] - p.d["a"]} cuadros, {m} renderizados, {time.time() - q:.0f}s', flush=True)
         print(f'FIN {s.n}: {n} renders en {time.time() - tt:.0f}s', flush=True)
     def blend(s, ps, ruta):
-        """hornea la animacion a keyframes y guarda un .blend autocontenido"""
+        """guarda el escenario como proyecto de Blender editable: una camara por plano (con su marcador), y la actuacion,
+        las luces y los objetos en keyframes. Se exporta con --final para que el zoom quede en el lente de cada camara."""
+        HUE = ('L L', 'R L', 'Left Upper Arm', 'Right Upper Arm', 'Left Lower Arm', 'Right Lower Arm', 'Head', 'Upper Torso')
+        base = {id(ch): {w: w.hide_render for w in ch.o['_coll'].objects} for ch in s.chs}
+        for ch in s.chs:
+            base[id(ch)][ch.o['Face']] = False
+            for nd in ch.face_nodes.values(): nd.image_user.frame_start = 0          # el cuadro 0 tambien muestra la cara correcta
+        def oculta(o, h, f):
+            for d in ('hide_render', 'hide_viewport'): setattr(o, d, h); o.keyframe_insert(d, frame=f)
+        cam0 = s.cam
         for p in ps:
-            for f in range(p.d['a'], p.d['b']):
-                s.aplica(p, (f - p.d['a']) / E.FPS)
-                for q, d in [(s.cam, 'location'), (s.cam, 'rotation_euler'), (s.cam.data, 'lens')]: q.keyframe_insert(d, frame=f)
-                for o in s.chs + s.props:
-                    h = o.o['_coll'] if isinstance(o, C.Character) else o
-                    if isinstance(o, C.Character):
-                        if f == p.d['a']:
-                            for w in h.objects: w.hide_render = h.hide_render; w.keyframe_insert('hide_render', frame=f)
-                    elif f == p.d['a'] or ('v', o) in p.tr: o.keyframe_insert('hide_render', frame=f)
-                for k in p.tr:
-                    if k[0] == 'b': k[1].rig.pose.bones[k[2]].keyframe_insert('rotation_euler', frame=f)
-                    elif k[0] == 'r': [k[1].root.keyframe_insert(d, frame=f) for d in ('location', 'rotation_euler', 'scale')]
-                    elif k[0] == 'f': [nd.image_user.keyframe_insert('frame_offset', frame=f) for nd in k[1].face_nodes.values()]
-                    elif k[0] == 'o': k[1].keyframe_insert('location', frame=f)
-            s.sc.timeline_markers.new(p.id, frame=p.d['a'])
+            c = cam0.copy(); c.data = cam0.data.copy(); c.name = c.data.name = f'camara_{p.id}'; s.sc.collection.objects.link(c); s.cam = s.sc.camera = c
+            m = s.sc.timeline_markers.new(p.id, frame=p.d['a']); m.camera = c; a = p.d['a']; vivos = {id(o) for o in p.on}; tr = {k[:2] for k in p.tr}
+            for f in range(a, p.d['b']):
+                s.aplica(p, (f - a) / E.FPS)
+                if p.mov or f == a: [c.keyframe_insert(d, frame=f) for d in ('location', 'rotation_euler')]
+                if p.mov or p.d['zoom'] or f == a: c.data.keyframe_insert('lens', frame=f)
+                for ch in s.chs:
+                    if f == a: [oculta(w, h or id(ch) not in vivos or (w is ch.o['Face'] and ch in p.nuca), f) for w, h in base[id(ch)].items()]
+                    if id(ch) not in vivos: continue
+                    for n in HUE: ch.rig.pose.bones[n].keyframe_insert('rotation_euler', frame=f)
+                    for d in ('location', 'rotation_euler', 'scale'): ch.root.keyframe_insert(d, frame=f)
+                    for nd in ch.face_nodes.values(): nd.image_user.keyframe_insert('frame_offset', frame=f)
+                for o in s.props:
+                    if f == a or ('v', o) in tr: oculta(o, o.hide_render, f)
+                    if ('o', o) in tr: [o.keyframe_insert(d, frame=f) for d in ('location', 'rotation_euler')]
+                if f == a:
+                    for o in s.fijos: oculta(o, o in p.fuera, f)
+                    if s.luzsol: s.luzsol.keyframe_insert('rotation_euler', frame=f)
+                for l in s.luces:
+                    if f == a or ('l', l) in tr: [l.data.keyframe_insert(d, frame=f) for d in ('energy', 'color')]
+        bpy.data.objects.remove(cam0); primero = min(ps, key=lambda p: p.d['a'])
         for ch in s.chs: ch.o['_coll'].hide_render = False
-        s.sc.frame_start = min(p.d['a'] for p in ps); s.sc.frame_end = max(p.d['b'] for p in ps) - 1
-        s.sc.render.resolution_percentage = 100; s.sc.eevee.taa_render_samples = 32
-        bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(ruta), compress=True); print('BLEND', ruta)
+        sc = s.sc; sc.frame_start = primero.d['a']; sc.frame_end = max(p.d['b'] for p in ps) - 1; sc['planos'] = [x for p in ps for x in (p.d['a'], p.d['b'])]
+        sc.camera = bpy.data.objects[f'camara_{primero.id}']; sc.frame_set(primero.d['a']); sc.render.filepath = '//../out/v2/final/'
+        sc.render.resolution_percentage = 100; sc.eevee.taa_render_samples = 32
+        for im in bpy.data.images:
+            if im.source != 'SEQUENCE' and not im.packed_file and im.size[0]: im.pack()
+        for fu in bpy.data.fonts:
+            if fu.filepath != '<builtin>' and not fu.packed_file: fu.pack()
+        bpy.context.preferences.filepaths.save_version = 0                    # sin copias .blend1
+        ruta = os.path.abspath(ruta); os.makedirs(os.path.dirname(ruta), exist_ok=True); bpy.ops.outliner.orphans_purge(do_recursive=True)
+        bpy.ops.wm.save_as_mainfile(filepath=ruta, compress=True); bpy.ops.file.make_paths_relative(); bpy.ops.wm.save_mainfile(compress=True)
+        print(f'BLEND {ruta} {os.path.getsize(ruta) / 1e6:.1f} MB en {time.time() - s.t0:.0f}s', flush=True)
 
 def NAR(): return C.make_cast(('narrador',))['narrador']
 def KEV(): return C.make_cast(('kevin',))['kevin']

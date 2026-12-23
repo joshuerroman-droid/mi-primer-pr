@@ -14,7 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'blender'))
 import timeline as TL  # noqa: E402
 
-FONT = '/usr/share/fonts/opentype/inter/Inter-Black.otf'
+FONT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'assets', 'fuentes', 'Inter-Black.otf')
 W, H = 1080, 1920
 SIZE = 116
 STROKE = 11
