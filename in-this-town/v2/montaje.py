@@ -37,6 +37,8 @@ def pista():
         for j, b in enumerate(bl): out.append((b[0][2] - .02, bl[j + 1][0][2] - .02 if j + 1 < len(bl) else E.fin(i) + .10, b))
     for j in range(len(out) - 1):
         a, z, b = out[j]; out[j] = (a, min(z, out[j + 1][0]), b)
+    cortes = [p['t'] for p in E.PLANOS.values()]                    # un subtitulo ya dicho no pasa al plano siguiente
+    out = [(a, next((c for c in cortes if z - .16 <= c < z), z), b) for a, z, b in out]
     return out
 _f = {}
 def fuente(s, p=FUENTE): return _f.setdefault((s, p), ImageFont.truetype(p, s))
