@@ -15,6 +15,7 @@ FUENTE = os.path.join(ROOT, 'assets/fuentes/Inter-Black.otf'); MARCA = os.path.j
 BLANCO, AMARILLO, TINTA = (255, 255, 255), (255, 214, 64), (14, 14, 18)
 CY, TAM, BORDE = .705, 88, 11            # centro vertical, cuerpo y contorno (medidas sobre 1080)
 ANCHO = .75                              # ancho util: deja libre la columna de botones de TikTok (unos 140 px a la derecha)
+CY_PLANO = dict(K2=.60, N1=.60, H2=.535)  # en estos planos el texto sube para no tapar las velas con el 24 ni el cartel de la caja
 HUSS = '*Huss,*|*huss,*|*huss.*'
 # '|' separa lo que aparece junto; *asteriscos* marcan las unicas palabras destacadas
 TROZOS = ['En esta ciudad,|todo funciona|con *suscripción.*', 'Excepto *yo.*', HUSS, 'Mi amigo Kevin|nació durante|una *promoción*|del Día de la Madre.',
@@ -51,11 +52,11 @@ def renglones(b, s):
     if len(b) == 1 or tot(0, len(b)) <= W * ANCHO * 1.09: return [(0, len(b))]
     c = min(range(1, len(b)), key=lambda m: max(tot(0, m), tot(m, len(b)))); return [(0, c), (c, len(b))]
 
-def subtitulo(im, b, t):
+def subtitulo(im, b, t, cy=CY):
     huss = b[0][0].lower().startswith('huss'); s = round((TAM + (22 if huss else 0)) * K); edad = (t - b[0][2] + .02) * E.FPS
     rs = renglones(b, s)
     while max(sum(fuente(s).getlength(w) for w, _, _ in b[a:z]) + espacio(fuente(s)) * (z - a - 1) for a, z in rs) > W * ANCHO: s -= 1
-    f = fuente(s); alto = s * 1.16; d = ImageDraw.Draw(im); y = H * CY - alto * (len(rs) - 1) / 2
+    f = fuente(s); alto = s * 1.16; d = ImageDraw.Draw(im); y = H * cy - alto * (len(rs) - 1) / 2
     for a, z in rs:
         x = W / 2 - (sum(f.getlength(w) for w, _, _ in b[a:z]) + espacio(f) * (z - a - 1)) / 2
         for w, dest, tw in b[a:z]:
@@ -106,7 +107,7 @@ def cuadro(f, tr):
     if z > 1.0005 or im.size != (W, H): cw, ch = w / z, h_ / z; im = im.resize((W, H), Image.LANCZOS, box=((w - cw) / 2, (h_ - ch) / 2, (w + cw) / 2, (h_ + ch) / 2))
     im = color(im, p, j)
     for a, b, tz in tr:
-        if a <= t + 1e-6 < b: subtitulo(im, tz, t)
+        if a <= t + 1e-6 < b: subtitulo(im, tz, t, CY_PLANO.get(p['id'], CY))
     return im
 
 def srt(tr, ruta):

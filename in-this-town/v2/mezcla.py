@@ -83,7 +83,6 @@ def tecla(fuerte=False):
     g = np.sin(2 * np.pi * np.cumsum(55 + 110 * np.exp(-t * 22)) / SR) * caida(n, .001, .055) * (.9 if fuerte else .12); z = x + y + g; return z / np.abs(z).max()
 def paso(): n = int(.12 * SR); z = lp(rng.standard_normal(n), 420) * caida(n, .002, .022) + .25 * bp(rng.standard_normal(n), 900, 3000) * caida(n, .004, .015); return z / np.abs(z).max()
 def tono(f, dur, ar=(1,), d=.12): n = int(dur * SR); t = np.arange(n) / SR; z = sum(a * np.sin(2 * np.pi * f * (i + 1) * t) for i, a in enumerate(ar)) * caida(n, .004, d); return z / np.abs(z).max()
-def toque(): n = int(.14 * SR); t = np.arange(n) / SR; z = np.sin(2 * np.pi * 210 * t) * caida(n, .001, .022) + .6 * bp(rng.standard_normal(n), 300, 1600) * caida(n, .001, .012); return z / np.abs(z).max()
 def hoja(): n = int(.09 * SR); z = bp(rng.standard_normal(n), 1800, 7500) * np.sin(np.linspace(0, np.pi, n)) ** 1.5; return z / np.abs(z).max()
 
 def efectos():
@@ -101,7 +100,6 @@ def efectos():
     for a in [t('M1', .06)] + [h + .07 for h in E.HITS[16]]: pon(x, a, tono(196, .16, (1, .5, .33, .2), .07), db(-28)); pon(x, a + .11, tono(165, .22, (1, .5, .33, .2), .09), db(-28))
     st = (P['N1']['dur'] - .35) / 8
     for j in range(9): pon(x, t('N1', j * st), hoja(), db(-25), -.3 + .07 * j)
-    for a in (1.62, 1.80, 1.98): pon(x, t('O1', a), toque(), db(-26), -.1)                                                            # toca la puerta
     return x
 
 def ambiente():
