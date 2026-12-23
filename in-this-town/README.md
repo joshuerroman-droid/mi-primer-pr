@@ -1,4 +1,153 @@
-# vaGOD Studio · In This Town v0.1
+# vaGOD Studio · In This Town
+
+Historia completa en vertical (9:16) con personajes R6 de estilo Roblox clásico, animada por código en Blender 5.0.1 con Eevee.
+
+* **v0.2 (esta versión):** historia completa de 60 s, 30 planos en 6 escenarios, versión preliminar de 540×960 a 24 cuadros por segundo. Todo está en `entregables/v0.2/`. El render definitivo a 1080×1920 espera la aprobación de la composición.
+* **v0.1:** prueba técnica de 11,9 s ya aprobada. Su documentación está al final.
+
+## Qué hay en `entregables/v0.2/`
+
+| Archivo | Contenido |
+|---|---|
+| `in_this_town_v0.2_preliminar_540x960.mp4` | Video completo con audio y subtítulos |
+| `narracion_v0.2.wav` | Narración sola, 48 kHz, 58,5 s |
+| `subtitulos_v0.2.srt` | Subtítulos con los mismos cortes que se ven en pantalla |
+| `mezcla_v0.2.wav` y `audio/*.flac` | Mezcla final y pistas separadas: voz, música, ambiente y efectos |
+| `hoja_de_planos.jpg` | Un cuadro de cada plano, en orden |
+| `comparacion_motores.jpg` | El mismo cuadro en los motores que se probaron |
+
+El proyecto editable y las instrucciones para renderizar en una PC con RTX 3050 están en [`proyecto/LEEME.md`](proyecto/LEEME.md).
+
+## Planos
+
+| Plano | Inicio | Escenario | Se oye | Se ve |
+|---|---|---|---|---|
+| A1 | 0:00.0 | Ciudad | En esta ciudad, todo | Dron sobre el barrio. Kevin y el narrador caminan juntos entre los vecinos. Cartel de vaGOD en la vereda. |
+| A2 | 0:01.0 | Ciudad | funciona con suscripción. | Un vecino mira de reojo cuánto le queda en una banca de «Plan Básico, 5 min al día». |
+| B1 | 0:02.5 | Cuarto | Excepto yo. Huss, huss, huss. | El narrador, en su escritorio, de frente a la cámara. Tres golpes de Enter en el HUSS. |
+| H1 | 0:04.8 | Hospital | Mi amigo Kevin nació durante una | Recuerdo en tono cálido: mamá, doctor y Kevin recién nacido dentro de una caja en promoción. |
+| H2 | 0:06.7 | Hospital | promoción del Día de la Madre. | Acercamiento al bebé Kevin, con gorro de fiesta y cara de resignación. |
+| C1 | 0:08.2 | Ciudad | Tiene acceso gratuito a la ciudad hasta los 25 años. | Kevin cruza el control «Menores de 25: gratis» mientras dos vecinos lo siguen con la mirada. |
+| D1 | 0:11.2 | Cuarto | Mañana cumple 25. | Kevin junto a un calendario que dice «Mañana, 25, vence el acceso». |
+| D2 | 0:13.0 | Cuarto | Kevin dice que tiene un plan. | El narrador lo mira. Kevin también lo mira. Nadie dice nada. |
+| E1 | 0:14.8 | Municipalidad | Esta mañana fuimos a la municipalidad | Los dos caminan por el pasillo de la municipalidad. |
+| E2 | 0:16.9 | Municipalidad | para modificar su fecha de nacimiento. | Sala de espera: atendiendo el 3, su turno es el 847. Un vecino se va quedando dormido. |
+| F1 | 0:18.4 | Municipalidad | El alcalde nos explicó que esa función | El alcalde explica desde su escritorio, visto por encima de los hombros de los dos. |
+| F2 | 0:20.4 | Municipalidad | era exclusiva de los ciudadanos premium. | Contraplano: cartel «Premium» justo detrás de ellos. |
+| G1 | 0:22.0 | Municipalidad | Kevin solicitó los siete días de prueba gratuita. | Sobre el hombro de Kevin: la pantalla con «Activar prueba». |
+| G2 | 0:24.7 | Municipalidad | Huss, huss, huss. | Kevin de frente, HUSS con Enter. Detrás, el narrador y la fila. |
+| I1 | 0:25.9 | Municipalidad | Ahora Kevin tiene 24 años nuevamente. | Credencial de ciudadano: cambia de 25 a 24 en la palabra «24». |
+| J1 | 0:28.6 | Municipalidad | El alcalde descubrió lo que habíamos hecho | El alcalde lee, levanta la vista y entiende. Un empleado mira hacia otro lado. |
+| J2 | 0:30.5 | Municipalidad | y prohibió las pruebas gratuitas. | El alcalde junto al cartel «Pruebas gratuitas prohibidas». |
+| K1 | 0:32.0 | Sala | Pero Kevin ya había activado la renovación | Kevin, sentado en el piso como un niño, activa la renovación automática en el televisor. |
+| K2 | 0:34.2 | Sala | automática de su cumpleaños. | Los dos en el sofá frente a un pastel con velas «24». |
+| L1 | 0:35.6 | Concejo | Intentaron desactivarla durante una sesión | Concejo en pleno frente a una pantalla que pide contraseña. |
+| L2 | 0:37.7 | Concejo | extraordinaria del concejo municipal. | La cámara recorre a los concejales, que se miran entre ellos. |
+| M1 | 0:39.6 | Concejo | No recordaban la contraseña. | «Contraseña incorrecta. Intento 13». |
+| M2 | 0:41.4 | Concejo | Huss, huss, huss. | El alcalde teclea tres veces: los intentos suben a 14, 15 y 16. |
+| N1 | 0:42.7 | Sala | Han pasado nueve años desde entonces. | Nueve años en dos segundos: cambian calendario, luz y narrador. Kevin no se mueve y la pared se llena de fotos iguales. |
+| N2 | 0:44.9 | Sala | Kevin sigue teniendo 24. | Kevin bajo sus nueve fotos, todas con «24». |
+| O1 | 0:47.0 | Ciudad | Ayer, el alcalde vino a nuestra casa. | El alcalde llega caminando a la puerta, de espaldas. |
+| O2 | 0:49.2 | Ciudad | No llevaba uniforme ni estaba acompañado por sus secretarios. | La cámara sube desde las bermudas y el polo hasta su cara de siempre. Mira a los lados. |
+| P1 | 0:52.4 | Sala | Quería hablar con Kevin en privado. | Los tres en el sofá. El narrador quedó en medio. |
+| P2 | 0:54.4 | Sala | Su esposa cumple 50 el próximo lunes. | El alcalde se inclina para hablar en voz baja. |
+| P3 | 0:57.3 | Sala | Huss, huss, huss. | HUSS final visto de costado: Kevin teclea, las tres caras siguen impasibles y el narrador termina mirando a cámara. |
+| FIN | 0:59.0 | Tarjeta | | Identificación de marca, sin texto de venta. |
+
+El guion está literal en `v2/guion.py` y no se modificó. Los textos que se ven en carteles y pantallas son parte del decorado.
+
+## Cómo está armado
+
+```
+v2/
+  guion.py              guion literal, una frase por línea
+  narracion_tomas.py    genera tomas por frase con Kokoro-82M
+  narracion.py          elige tomas, acelera sin cambiar el tono, hace los HUSS y saca el tiempo de cada palabra
+  tiempos.json          tiempo de cada palabra y de cada HUSS: de aquí salen cortes, gestos, efectos y subtítulos
+  escaleta.py           los 30 planos y sus cortes
+  motor.py              motor de planos: poses, caras, cámaras, luces, render y exportación a .blend
+  escenas.py            escenarios y actuación de cada plano
+  graficos.py           carteles, pantallas y credenciales
+  mezcla.py             música, ambiente, efectos y mezcla
+  montaje.py            zoom, color, subtítulos, tarjeta final y codificación
+  qc.py                 control de calidad del MP4 terminado
+  cola.sh               render preliminar en dos procesos, se puede retomar
+  exportar.sh           genera los proyectos de Blender
+proyecto/               seis .blend editables y los .bat para Windows
+```
+
+Para repetir la versión preliminar en Linux:
+
+```bash
+./setup.sh                                        # solo Debian o Ubuntu: instala bpy 5.0.1, EGL y ffmpeg
+PY=$PWD/.venv/bin/python bash v2/cola.sh          # cuadros a 540x960
+.venv/bin/python v2/mezcla.py                     # audio: out/v2/audio/mezcla.wav
+.venv/bin/python v2/montaje.py                    # out/v2/in_this_town_v0.2_preliminar_540x960.mp4
+```
+
+La narración ya está generada en `assets/narracion_v2/`. Para rehacerla hacen falta además `kokoro`, `misaki[es]` y `librosa`.
+
+## Render: qué se midió
+
+**Versión preliminar (540×960), medida de verdad** en una máquina de 4 núcleos sin tarjeta gráfica:
+
+* 903 renders para 1417 cuadros. En los planos de cámara fija la actuación va a 12 poses por segundo y el zoom se hace en el montaje; los cuadros iguales se copian.
+* Con dos procesos a la vez, cada render tardó de 9 a 12 s según el escenario, unos 5,3 s de reloj por render. En total, unos 80 minutos. El montaje completo tarda 45 s.
+
+**Motores**, el mismo cuadro a 540×960 (imagen en `entregables/v0.2/comparacion_motores.jpg`):
+
+| Motor | Sala, plano P3 | Ciudad, plano C1 | Resultado |
+|---|---|---|---|
+| Eevee, ajustes de la v0.1 | 25,6 s | 28,9 s | Referencia |
+| **Eevee, ajustes de la v0.2** | **5,8 s** | **7,6 s** | Casi igual, con un poco de grano en las sombras. Es el que se usó |
+| Workbench | 1,8 s | 13,3 s | Pierde caras, colores y luz. Descartado |
+| Cycles en CPU, 16 muestras | 28,7 s | 17,8 s | Muy limpio, pero cambia la luz aprobada y tarda más |
+
+**Definitivo (1080×1920)**. Solo se renderizaron cuadros sueltos para medir, uno por escenario, a 16 muestras y en la misma máquina sin tarjeta:
+
+| Escenario | Segundos por cuadro | Cuadros |
+|---|---|---|
+| Ciudad | 28,6 | 263 |
+| Cuarto | 32,6 | 142 |
+| Hospital | 26,0 | 80 |
+| Municipalidad | 31,2 | 413 |
+| Concejo | 28,9 | 170 |
+| Sala | 34,3 (58,6 a 32 muestras) | 349 |
+
+| Dónde | Tiempo del render completo |
+|---|---|
+| Esta máquina sin tarjeta, 16 muestras | Unas 12 horas, calculado con la tabla anterior |
+| La misma, con 12 poses por segundo como en la preliminar | Unas 8 horas, calculado igual |
+| PC con RTX 3050, 32 muestras | Entre 25 y 95 minutos (1 a 4 s por cuadro). **Es una estimación sin medir:** no se encontró ningún dato publicado de Eevee con esa tarjeta. `proyecto/1_medir.bat` da la cifra real de esa PC |
+
+## Recursos y licencias
+
+| Recurso | Origen | Licencia | Uso |
+|---|---|---|---|
+| Kits City Suburban, City Roads, Car, Nature, Furniture y Food | Kenney (kenney.nl), desde el espejo público `shorepine/kenney` (versión exacta en `assets/kenney/SOURCE_COMMIT.txt`) | CC0 1.0 (dominio público) | Casas, calles, autos, árboles, muebles, pastel |
+| PaintRig InfEdit v1.6 (rig R6 y 91 texturas de cara) | github.com/infinitypacific/PaintRig-InfEdit, versión e507d6c | El repositorio no declara licencia. Riesgo aceptado por el cliente. | Cuerpo articulado y caras |
+| Accesorio de pelo del Dream rig | github.com/Zekiah-A/dream-roblox-blender-rig, versión d0ef530 | El repositorio no declara licencia. Riesgo aceptado por el cliente. Es un modelo derivado de Roblox. | Pelo de varios personajes |
+| Voz | Kokoro-82M, voz `em_alex` (huggingface.co/hexgrad/Kokoro-82M) | Apache 2.0, permite uso comercial | Toda la narración de la v0.2 |
+| Tipografía Inter | Rasmus Andersson (`assets/fuentes/`) | SIL Open Font License 1.1 | Subtítulos, carteles y pantallas |
+| Tipografía Unbounded | The Unbounded Project Authors (`assets/marca/`) | SIL Open Font License 1.1 | Nombre vaGOD |
+| Ropa, pelo de Kevin y del alcalde, gorro, guirnalda, carteles, pantallas, foto de Kevin, cielo | Hechos por código en este proyecto | Propios | |
+| Música, ambiente y efectos | Compuestos y sintetizados por código en `v2/mezcla.py` | Propios | |
+
+No se usaron personajes, ropa, escenarios, audio ni música de los creadores de referencia.
+
+## Lo que hay que saber antes de aprobar
+
+* **Voz sin escuchar:** la narración se revisó con medidas (transcripción, volumen, picos, sincronía), pero nadie la ha escuchado durante la producción. Whisper reconoce 154 de 154 palabras del guion en el audio del MP4, sin contar los HUSS. Naturalidad y acento necesitan un oído humano.
+* **Motor de voz:** la referencia pedía ElevenLabs v3 con la voz Chris. La cuenta conectada casi no tenía caracteres disponibles y el plan gratuito no incluye licencia comercial, así que se usó Kokoro-82M, que es la segunda opción del encargo. No se usó Higgsfield en la v0.2.
+* **Animación a 12 poses por segundo en la versión preliminar:** en los planos de cámara fija los personajes se mueven cada dos cuadros para ahorrar render. Los `.blend` traen 24 poses por segundo, así que la versión final se verá más fluida.
+* **Labios:** aleteo de bocas, no sincronía por fonemas. Es parte del estilo.
+* **Rigs R6:** los dos repositorios de origen no declaran licencia y el diseño R6 es de Roblox. El cliente aceptó el riesgo. Para una campaña pagada conviene un rig propio con la misma silueta.
+* **Marca:** no hay archivo de logo en el repositorio. El nombre vaGOD está escrito con la tipografía Unbounded y los colores guardados de un proyecto anterior.
+* **Los `.bat` no se probaron en Windows.** Lo que sí se probó es el render de los `.blend` con el mismo script en Linux.
+
+---
+
+# Documentación de la v0.1
 
 Prueba técnica de 11,9 s (1080×1920, 9:16, 30 fps) de «En esta ciudad, todo funciona con suscripción».
 Tres planos renderizados en Blender 5.0.1 con Eevee, personajes R6 articulados, subtítulos palabra por palabra y sonido original.
@@ -36,7 +185,7 @@ in-this-town/
 ## Reproducir
 
 ```bash
-./setup.sh                    # Python 3.11 + bpy 5.0.1 + numpy + pillow, librerías EGL y ffmpeg
+./setup.sh                    # solo Debian o Ubuntu: Python 3.11 + bpy 5.0.1 + numpy + pillow, librerías EGL y ffmpeg
 ./render_all.sh               # renders A, B y C, audio y out/in_this_town_v0.1.mp4
 ```
 

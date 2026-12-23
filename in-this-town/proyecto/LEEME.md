@@ -4,7 +4,12 @@ Seis proyectos de Blender, uno por escenario. Cada plano tiene su propia cámara
 
 | Archivo | Planos | Qué pasa |
 |---|---|---|
-@@TABLA@@
+| `ciudad.blend` | A1 (0 a 24), A2 (25 a 59), C1 (196 a 269), O1 (1128 a 1180), O2 (1181 a 1256) | El barrio, la banca, el control de acceso y la llegada del alcalde |
+| `cuarto.blend` | B1 (60 a 115), D1 (270 a 311), D2 (312 a 355) | Cuarto del narrador |
+| `hospital.blend` | H1 (116 a 160), H2 (161 a 195) | Recuerdo del nacimiento |
+| `muni.blend` | E1 (356 a 404), E2 (405 a 441), F1 (442 a 489), F2 (490 a 528), G1 (529 a 591), G2 (592 a 621), I1 (622 a 685), J1 (686 a 732), J2 (733 a 768) | Pasillo, sala de espera, despacho y computadora pública |
+| `concejo.blend` | L1 (854 a 904), L2 (905 a 950), M1 (951 a 992), M2 (993 a 1023) | Sesión extraordinaria |
+| `sala.blend` | K1 (769 a 820), K2 (821 a 853), N1 (1024 a 1076), N2 (1077 a 1127), P1 (1257 a 1304), P2 (1305 a 1374), P3 (1375 a 1416) | Sala de la casa, los nueve años y el final |
 
 ## Antes de empezar
 
