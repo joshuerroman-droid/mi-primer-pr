@@ -1,0 +1,352 @@
+[
+{
+"i": 0,
+"ps": "en ˈesta sjuðˈad, tˈoðo funsjˈona kon sˌuskɾipsjˈon.",
+"n": 7,
+"starts": [
+0.175,
+0.275,
+0.5,
+0.95,
+1.225,
+1.75,
+1.95
+],
+"dur": 2.725
+},
+{
+"i": 1,
+"ps": "eksˈepːto ʝˈo.",
+"n": 2,
+"starts": [
+0.2,
+0.725
+],
+"dur": 1.05
+},
+{
+"i": 2,
+"ps": "xˈus.",
+"n": 1,
+"starts": [
+0.2
+],
+"dur": 0.6
+},
+{
+"i": 3,
+"ps": "mi amˈiɣo kˈeβin nasjˈo ðuɾˈante ˈuna pɾˌomosjˈon del ðˈia ðe la mˈaðɾe.",
+"n": 12,
+"starts": [
+0.175,
+0.275,
+0.65,
+0.925,
+1.3,
+1.75,
+1.925,
+2.45,
+2.625,
+2.825,
+2.9,
+3.0
+],
+"dur": 3.475
+},
+{
+"i": 4,
+"ps": "tjˈene aksˈeso ɣɾatwˈito a la sjuðˈað ˌasta los βˌAntisˈinko ˈaɲos.",
+"n": 10,
+"starts": [
+0.175,
+0.425,
+0.8,
+1.275,
+1.325,
+1.475,
+2.0,
+2.25,
+2.375,
+3.0
+],
+"dur": 3.45
+},
+{
+"i": 5,
+"ps": "maɲˈana kˈumple βˌAntisˈinko.",
+"n": 3,
+"starts": [
+0.2,
+0.675,
+1.025
+],
+"dur": 1.825
+},
+{
+"i": 6,
+"ps": "kˈeβin dˈise ke tjˈene ˈum plˈan.",
+"n": 6,
+"starts": [
+0.175,
+0.525,
+0.875,
+1.025,
+1.3,
+1.425
+],
+"dur": 1.85
+},
+{
+"i": 7,
+"ps": "ˈesta maɲˈana fwˈimos a la mˌunisˌipaliðˈad pˌaɾa mˌoðifikˈaɾ su fˈeʧa ðe nˌasimjˈɛnto.",
+"n": 12,
+"starts": [
+0.175,
+0.375,
+0.825,
+1.2,
+1.25,
+1.35,
+2.175,
+2.325,
+2.9,
+3.075,
+3.35,
+3.425
+],
+"dur": 4.125
+},
+{
+"i": 8,
+"ps": "el alkˈalðe nos ˌeksplikˈo ke ˈesa funsjˈon ˈeɾa ˌeksklusˈiβa ðe los sjˌuðaðˈanos pɾˈemjum.",
+"n": 13,
+"starts": [
+0.175,
+0.275,
+0.7,
+0.85,
+1.45,
+1.525,
+1.75,
+2.275,
+2.425,
+3.025,
+3.1,
+3.225,
+3.725
+],
+"dur": 4.225
+},
+{
+"i": 9,
+"ps": "kˈeβin sˌolisitˈo los sjˈete ðˈias ðe pɾuˈeβa ɣɾatwˈita.",
+"n": 8,
+"starts": [
+0.175,
+0.5,
+1.075,
+1.25,
+1.575,
+1.9,
+2.0,
+2.325
+],
+"dur": 2.975
+},
+{
+"i": 10,
+"ps": "xˈus.",
+"n": 1,
+"starts": [
+0.2
+],
+"dur": 0.6
+},
+{
+"i": 11,
+"ps": "aˈoɾa kˈeβin tjˈene βˌAntikwˈatɾo ˈaɲos nwˈeβamˈente.",
+"n": 6,
+"starts": [
+0.2,
+0.5,
+0.825,
+1.05,
+1.8,
+2.125
+],
+"dur": 2.875
+},
+{
+"i": 12,
+"ps": "el alkˈalðe ðˌeskuβɾiˈo lo ke aβˈiamos ˈeʧo i pɾˌoiβjˈo las pɾuˈeβas ɣɾatwˈitas.",
+"n": 12,
+"starts": [
+0.175,
+0.275,
+0.7,
+1.225,
+1.375,
+1.475,
+1.925,
+2.325,
+2.4,
+2.825,
+3.025,
+3.375
+],
+"dur": 4.05
+},
+{
+"i": 13,
+"ps": "pˌeɾo kˈeβin ʤˈa aβˈia ˌaktiβˈaðo la rˌenoβasjˈon ˌWtomˈatika ðe su kˌumpleˈaɲos.",
+"n": 11,
+"starts": [
+0.175,
+0.425,
+0.75,
+0.95,
+1.225,
+1.85,
+1.95,
+2.5,
+3.075,
+3.15,
+3.275
+],
+"dur": 3.975
+},
+{
+"i": 14,
+"ps": "ˌintentˈaɾon dˌesaktiβˈaɾla ðuɾˈante ˈuna sesjˈon ˌekstɾaˌoɾðinˈaɾja ðel konsˈexo mˌunisipˈal.",
+"n": 9,
+"starts": [
+0.175,
+0.725,
+1.65,
+2.05,
+2.25,
+2.65,
+3.425,
+3.575,
+4.05
+],
+"dur": 4.75
+},
+{
+"i": 15,
+"ps": "nˈo rˌekoɾðˈaβan la kˌontɾasˈeɲa.",
+"n": 4,
+"starts": [
+0.2,
+0.375,
+0.95,
+1.05
+],
+"dur": 1.875
+},
+{
+"i": 16,
+"ps": "xˈus.",
+"n": 1,
+"starts": [
+0.2
+],
+"dur": 0.6
+},
+{
+"i": 17,
+"ps": "ˈam pasˈaðo nwˈeβe ˈaɲos ðˌesðe entˈonses.",
+"n": 6,
+"starts": [
+0.175,
+0.375,
+0.85,
+1.2,
+1.475,
+1.7
+],
+"dur": 2.35
+},
+{
+"i": 18,
+"ps": "kˈeβin sˈiɣe tenjˈɛndo βˌAntikwˈatɾo.",
+"n": 4,
+"starts": [
+0.175,
+0.55,
+0.85,
+1.3
+],
+"dur": 2.075
+},
+{
+"i": 19,
+"ps": "aʝˈeɾ, el alkˈalðe βˈino a nwˌestɾa kˈasa.",
+"n": 7,
+"starts": [
+0.2,
+0.525,
+0.625,
+1.1,
+1.375,
+1.425,
+1.8
+],
+"dur": 2.275
+},
+{
+"i": 20,
+"ps": "nˈo ʝeβˈaβa ˌunifˈoɾme nˈi estˈaβa ˌakompaɲˈaðo poɾ sus sˌekɾetˈaɾjos.",
+"n": 9,
+"starts": [
+0.2,
+0.375,
+0.725,
+1.375,
+1.525,
+1.9,
+2.575,
+2.725,
+2.875
+],
+"dur": 3.575
+},
+{
+"i": 21,
+"ps": "keɾˈia aβlˈaɾ koŋ kˈeβin em pɾiβˈaðo.",
+"n": 6,
+"starts": [
+0.175,
+0.525,
+0.9,
+1.1,
+1.4,
+1.525
+],
+"dur": 2.1
+},
+{
+"i": 22,
+"ps": "su espˈosa kˈumple sinkwˈɛnta el pɾˈoksimo lˈunes.",
+"n": 7,
+"starts": [
+0.175,
+0.275,
+0.725,
+1.075,
+1.65,
+1.775,
+2.225
+],
+"dur": 2.65
+},
+{
+"i": 23,
+"ps": "xˈus.",
+"n": 1,
+"starts": [
+0.2
+],
+"dur": 0.6
+}
+]

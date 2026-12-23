@@ -39,6 +39,21 @@ FACES = {
     'surprised': dict(eyes=16, brows=9, mouth=10, extra=0),
     'serious':   dict(eyes=3, brows=2, mouth=8, extra=0),
     'serious_talk': dict(eyes=3, brows=2, mouth=21, extra=0),
+    # v0.2: humor seco (miradas de lado, caras inexpresivas)
+    'dead':      dict(eyes=3, brows=4, mouth=8, extra=0),
+    'dead_talk': dict(eyes=3, brows=4, mouth=23, extra=0),
+    'dead_blink': dict(eyes=19, brows=4, mouth=8, extra=0),
+    'side_l':    dict(eyes=2, brows=4, mouth=8, extra=0),
+    'side_r':    dict(eyes=10, brows=4, mouth=8, extra=0),
+    'awk_l':     dict(eyes=1, brows=4, mouth=6, extra=0),
+    'awk_r':     dict(eyes=4, brows=4, mouth=6, extra=0),
+    'stare':     dict(eyes=16, brows=9, mouth=8, extra=0),
+    'tired':     dict(eyes=9, brows=4, mouth=8, extra=0),
+    'stern':     dict(eyes=3, brows=8, mouth=8, extra=0),
+    'stern_talk': dict(eyes=3, brows=8, mouth=21, extra=0),
+    'stern_l':   dict(eyes=2, brows=8, mouth=12, extra=0),
+    'stern_r':   dict(eyes=10, brows=8, mouth=12, extra=0),
+    'flat_huss': dict(eyes=14, brows=4, mouth=23, extra=0),
 }
 
 
@@ -141,6 +156,18 @@ def _bake_geometry(objs):
 
 # ------------------------------------------------------------- estilo de ropa
 def paint_body(objs, style, seed=1):
+    """Pinta la ropa; el resultado se guarda en out/_tmp para no recalcularlo en cada escena."""
+    import hashlib, inspect
+    key = hashlib.md5((repr(sorted(style.items())) + f'{seed}{TEX}' + inspect.getsource(_paint_body)).encode()).hexdigest()[:16]
+    d = os.path.join(ROOT, 'out', '_tmp'); os.makedirs(d, exist_ok=True); p = os.path.join(d, f'ropa_{key}.npy')
+    if os.path.exists(p):
+        return np.load(p).astype(float) / 255
+    img = _paint_body(objs, style, seed)
+    tmp = f'{p}.{os.getpid()}.npy'; np.save(tmp, (img * 255 + 0.5).astype(np.uint8)); os.replace(tmp, p)
+    return img
+
+
+def _paint_body(objs, style, seed=1):
     P, N, ID, boxes = _bake_geometry(objs)
     S = TEX
     img = np.zeros((S, S, 3))
@@ -209,6 +236,15 @@ def paint_body(objs, style, seed=1):
                 handker = front & (np.abs(xc - (-0.55)) < 0.07) & (h > 0.6) & (h < 0.63 + 0.05 * (xc + 0.62))
                 col[handker] = shirt
                 col[h < 0.04] = dark * 1.2
+            elif top_kind == 'polo':
+                dark = _hex(style['top']) * 0.8
+                col[(front | back) & (h > 0.93) & (np.abs(xc) < 0.42)] = dark          # cuello
+                col[front & (np.abs(xc) < 0.075) & (h > 0.66)] = dark * 1.08           # tapeta
+                for bz in (0.88, 0.79, 0.70):
+                    col[front & (np.hypot(xc / 0.032, (h - bz) / 0.018) < 1)] = _hex('#f4f1e6')
+                stripe = (np.abs(h - 0.52) < 0.045) | (np.abs(h - 0.38) < 0.02)
+                col[stripe & ~top & ~bottom] = _hex(style.get('stripe', '#f1ead8'))
+                col[h < 0.05] = dark
             # costuras de hombro y laterales
             seam = (np.abs(h - 0.97) < 0.01) | ((np.abs(np.abs(xc) - 0.985) < 0.012) & ~top)
             col[seam] *= 0.8
@@ -220,6 +256,9 @@ def paint_body(objs, style, seed=1):
                 cuff = (h >= hand_h) & (h < hand_h + 0.08)
                 col[cuff] = _hex(style['sleeve']) * 0.8
                 col[(np.abs(h - (hand_h + 0.08)) < 0.008)] = _hex(style['sleeve']) * 0.65
+            elif style['top_kind'] == 'polo':
+                col[h < 0.62] = skin
+                col[(h >= 0.62) & (h < 0.655)] = _hex(style.get('stripe', '#f1ead8'))
             else:
                 cuff = (h >= hand_h) & (h < hand_h + 0.035)
                 col[cuff] = _hex('#f1f1ee')
@@ -227,6 +266,10 @@ def paint_body(objs, style, seed=1):
             col[(h > 0.96)] *= 0.9
         else:  # piernas
             col[:] = _hex(style['pants'])
+            if style.get('shorts'):
+                col[h < 0.52] = skin
+                col[(h >= 0.52) & (h < 0.545)] = _hex(style['pants']) * 0.75
+                col[(h >= 0.14) & (h < 0.25)] = _hex('#f3f3f0')                         # calcetines blancos
             shoe_h = style.get('shoe_h', 0.14)
             shoe = h < shoe_h
             col[shoe] = _hex(style['shoes'])
@@ -576,6 +619,22 @@ STYLES = {
     'alcalde': dict(skin='#e5b48c', top='#23262f', sleeve='#23262f', top_kind='suit', tie='#9c1f2e',
                     pants='#23262f', shoes='#121212', sole='#121212', laces=False, shoe_h=0.11, grain=0.05),
 }
+
+
+STYLES['alcalde_casual'] = dict(skin='#e5b48c', top='#5f8fa8', sleeve='#5f8fa8', top_kind='polo', stripe='#f1ead8',
+                                pants='#b89f74', shoes='#5a3d28', sole='#3a2a1e', shorts=True, laces=False, shoe_h=0.10, grain=0.08)
+STYLES['doctor'] = dict(skin='#c98d63', top='#e9edee', sleeve='#e9edee', top_kind='suit', tie='#3f8f8a',
+                        pants='#3f8f8a', shoes='#f0f0f0', sole='#dddddd', laces=False, shoe_h=0.11, grain=0.05)
+STYLES['mama'] = dict(skin='#f0c49b', top='#d98aa5', sleeve='#d98aa5', pants='#f0e6ea', shoes='#d98aa5', top_kind='hoodie', cord='#ffffff')
+_SUITS = [('#f1c7a0', '#3b3f58', '#3a7a4a'), ('#c98d63', '#5a4632', '#b98a2c'), ('#8d5a3c', '#30343c', '#7a4aa0'), ('#f3d2b3', '#6a6e76', '#2f5a9c')]
+HAIRS = {'alcalde': dict(kind='shell', color_hex='#a9a9a6', front=0.78, side=0.5, back=0.3, part=0.6, thick=0.06)}
+
+
+def make_concejal(i):
+    sk, top, tie = _SUITS[i % 4]
+    st = dict(skin=sk, top=top, sleeve=top, top_kind='suit', tie=tie, pants=top, shoes='#121212', sole='#121212', laces=False, shoe_h=0.11, grain=0.05)
+    hair = dict(kind='dream', color_hex=NPC_HAIR[(i + 1) % 5]) if i % 2 else dict(kind='shell', color_hex=NPC_HAIR[(i + 3) % 5], front=0.75, side=0.5, back=0.3, part=0.4)
+    return Character(f'conc{i}', st, hair=hair, seed=40 + i)
 
 
 def make_cast(which=('narrador', 'kevin', 'alcalde')):
