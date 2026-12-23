@@ -1,6 +1,6 @@
 """Montaje de la v0.2: une los cuadros de Blender, aplica zoom y color, dibuja subtitulos y codifica con la mezcla.
-Uso: python montaje.py            -> preliminar 540x960 desde out/v2/previo
-     python montaje.py --final    -> 1080x1920 desde out/v2/final (ahi el zoom ya lo hizo la camara)
+Uso: python montaje.py            -> preliminar 720x1280 desde out/v2/previo
+     python montaje.py --final    -> 1080x1920 desde out/v2/final (en los dos casos el zoom ya lo hizo la camara)
      --hoja  solo genera hojas de contacto del montaje, sin codificar
 Tambien escribe subtitulos_v0.2.srt con los mismos cortes que se ven en pantalla."""
 import math, multiprocessing, os, shutil, subprocess, sys
@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); sys.path.insert(0, HERE)
 import escaleta as E, guion
 FINAL = '--final' in sys.argv
-W, H = (1080, 1920) if FINAL else (540, 960); K = W / 1080
+W, H = (1080, 1920) if FINAL else (720, 1280); K = W / 1080
 SRC = os.path.join(ROOT, 'out', 'v2', 'final' if FINAL else 'previo'); SAL = os.path.join(ROOT, 'out', 'v2')
 FUENTE = os.path.join(ROOT, 'assets/fuentes/Inter-Black.otf'); MARCA = os.path.join(ROOT, 'assets/marca/Unbounded-ExtraBold.ttf')
 BLANCO, AMARILLO, TINTA = (255, 255, 255), (255, 214, 64), (14, 14, 18)
@@ -100,7 +100,7 @@ def cuadro(f, tr):
     ruta = f'{SRC}/{f:04d}.png'
     if not os.path.exists(ruta): faltan.append(f); im = Image.new('RGB', (W, H), (90, 90, 90))
     else: im = Image.open(ruta).convert('RGB')
-    z = 1.0 if FINAL else E.zoom(p, j / E.FPS)
+    z = 1.0
     for h in HITS:
         if h - .02 <= t < h + .35: z += .034 * math.exp(-(t - h + .02) / .085)            # golpe de tecla
     w, h_ = im.size
@@ -128,7 +128,7 @@ def main():
         c = min(6, len(fs)); w = 300; h = w * 16 // 9; S = Image.new('RGB', (c * w, -(-len(fs) // c) * h))
         for i, (pid, f) in enumerate(fs): im = cuadro(f, tr).resize((w, h), Image.LANCZOS); ImageDraw.Draw(im).text((4, 3), f'{pid} {f}', fill=(255, 0, 0)); S.paste(im, (i % c * w, i // c * h))
         S.save(os.path.join(SAL, 'hoja_montaje.png')); print('faltan', len(faltan)); return
-    dst = os.path.join(SAL, 'in_this_town_v0.2_1080x1920.mp4' if FINAL else 'in_this_town_v0.2_preliminar_540x960.mp4')
+    dst = os.path.join(SAL, 'in_this_town_v0.2_1080x1920.mp4' if FINAL else 'in_this_town_v0.2_preliminar_720x1280.mp4')
     q = subprocess.Popen([ffmpeg(), '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(E.FPS), '-i', '-', '-i', mezcla(),
         '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-profile:v', 'high', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
         '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-t', str(E.TOTAL), '-movflags', '+faststart', dst], stdin=subprocess.PIPE)

@@ -1,6 +1,6 @@
 """Escaleta de la v0.2: los cortes salen de la narracion real (tiempos.json)."""
 import json, os
-FPS = 24
+FPS = 30
 TOTAL = 60.0
 L = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tiempos.json'), encoding='utf-8'))
 def ini(i): return L[i]['t0']

@@ -10,6 +10,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from guion import LINES
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '../assets/narracion_v2')
 SR, RATE, GAP = 24000, 1.10, 0.15
+COLA = {8: 7}                                 # frase: dB que se le suben a la ultima silaba
+NIVEL = .10                                   # volumen medio de cada frase
 ARG = [a for a in sys.argv[1:] if a != '--libre']; TAKES = ARG[0] if ARG else os.path.join(OUT, 'tomas'); F_T = os.path.join(HERE, 'tiempos.json')
 ANCLA = {x['i']: x['t0'] for x in json.load(open(F_T, encoding='utf-8'))} if os.path.exists(F_T) and '--libre' not in sys.argv else {}
 # toma (velocidad de Kokoro) por frase: la mas agil cuyo inicio no se recorta segun Whisper
@@ -74,7 +76,7 @@ for i, l in enumerate(LINES):
     if l == 'huss':
         t0, hits = T, []
         for k, (amp, gap) in enumerate([(0.86, 0.13), (0.93, 0.13), (1.0, 0.0)]):
-            h = huss(y * 1.0); hits.append(round(T + 0.03, 3)); add(h * 0.34 * amp); add(np.zeros(int(gap * SR)))
+            h = huss(y * 1.0); hits.append(round(T + 0.03, 3)); add(h * 0.34 * amp * NIVEL / .115); add(np.zeros(int(gap * SR)))
         info.append(dict(i=i, text='huss', t0=round(t0, 3), t1=round(T, 3), hits=hits,
                          words=[[w, h] for w, h in zip(('Huss,', 'huss,', 'huss.'), hits)]))
         continue
@@ -86,7 +88,9 @@ for i, l in enumerate(LINES):
         q, _ = sf.read(f'{TAKES}/{ESE[i]}/{i:02d}.wav'); y = ese_final(y, q); b = min(len(y), librosa.effects.trim(y, top_db=38)[1][1] + 900)
     x = y[a:b].copy(); f = 200; x[:f] *= np.linspace(0, 1, f); x[-f:] *= np.linspace(1, 0, f)
     x = stretch(x)
-    act = np.abs(x) > 0.02; x = np.tanh(x * 0.115 / np.sqrt(np.mean(x[act] ** 2)) * 1.1) / 1.1
+    act = np.abs(x) > 0.02; x = x * NIVEL / np.sqrt(np.mean(x[act] ** 2))          # volumen parejo entre frases, sin saturar
+    if i in COLA:                                                       # final de frase que Kokoro deja caer: sube poco a poco
+        k = min(len(x), int(.34 * SR)); x[-k:] *= 10 ** (COLA[i] * np.clip(np.arange(k) / (.16 * SR), 0, 1) / 20)
     ws = [[w, round(T + max(0, s - a / SR) / RATE, 3)] for w, s in zip(l.split(), m['starts'])]
     t0 = T; add(x, len(x) * n0 // (b - a)); info.append(dict(i=i, text=l, t0=round(t0, 3), t1=round(T, 3), words=ws))
 v = pista[:int(np.ceil((T + .05) * SR))]

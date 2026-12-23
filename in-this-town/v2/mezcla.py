@@ -123,30 +123,32 @@ def ambiente():
             while q < p['t'] + p['dur'] - .05: n = int(.03 * SR); pon(x, q, bp(rng.standard_normal(n), 1800, 5200) * caida(n, .0005, .005), db(-33 if int(q * 2) % 2 else -35), .35); q += .5
     return x
 
-def realza(v):
-    """sube hasta 7 dB lo que la voz dice bajito (finales de frase, consonantes); no toca los silencios ni lo fuerte"""
-    w = int(.014 * SR); L = 10 * np.log10(np.convolve(v ** 2, np.ones(w) / w, 'same') + 1e-12); r = L - np.percentile(L[L > -50], 90)
-    g = np.interp(r, [-46, -36, -26, -14, -6], [0, 5, 7, 2, 0]); k = int(.010 * SR); return v * db(np.convolve(g, np.ones(k) / k, 'same'))
+def acerca(v):
+    """sube despacio, hasta 4 dB, las silabas dichas mas bajito. El cambio es lento (70 ms) para que no se oiga como distorsion"""
+    w = int(.05 * SR); L = 10 * np.log10(np.convolve(v ** 2, np.ones(w) / w, 'same') + 1e-12); r = L - np.percentile(L[L > -50], 90)
+    g = np.interp(r, [-46, -34, -24, -12, -5], [0, 3, 4, 1.5, 0]); h = np.hanning(int(.07 * SR)); return v * db(np.convolve(g, h / h.sum(), 'same'))
 
 def voz():
-    """narracion limpia -> ecualizacion leve, compresion y volumen parejo; no se altera el tono"""
+    """narracion limpia -> ecualizacion leve y una compresion suave y lenta. Sin saturacion ni limitador: la voz conserva sus picos"""
     src = os.path.join(ROOT, 'assets/narracion_v2/narracion_v0.2.wav'); dst = os.path.join(OUT, 'voz.wav')
-    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', src, '-af', 'highpass=f=85,equalizer=f=280:t=q:w=1.1:g=-2,equalizer=f=3300:t=q:w=1.0:g=2.5,highshelf=f=6500:g=2,acompressor=threshold=-24dB:ratio=3:attack=6:release=110:makeup=3dB,'
-                    'volume=6dB,alimiter=limit=0.80:attack=3:release=60:level=disabled', '-ar', str(SR), '-ac', '1', '-c:a', 'pcm_f32le', dst], check=True)
-    v, _ = sf.read(dst); y = np.zeros(N); y[:min(N, len(v))] = v[:N]; y = realza(y); sf.write(dst, y.astype('f4'), SR, subtype='FLOAT'); return y
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', src, '-af', 'aformat=sample_fmts=fltp,highpass=f=80,equalizer=f=260:t=q:w=1.0:g=-1,highshelf=f=6500:g=-1.5,'
+                    'acompressor=threshold=-20dB:ratio=1.35:attack=25:release=300:knee=6dB:detection=rms', '-ar', str(SR), '-ac', '1', '-c:a', 'pcm_f32le', dst], check=True)
+    v, _ = sf.read(dst); y = np.zeros(N); y[:min(N, len(v))] = v[:N]; y = acerca(y); y *= .62 / np.abs(y).max(); sf.write(dst, y.astype('f4'), SR, subtype='FLOAT'); return y
 
 def main():
     os.makedirs(OUT, exist_ok=True); v = voz(); m, fx, am = musica(), efectos(), ambiente()
     # la musica baja cuando hay voz y respira en las pausas
     act = np.convolve(np.abs(v), np.ones(960) / 960, 'same') > .012; k = int(.16 * SR); hab = np.convolve(np.convolve(act, np.ones(k) / k, 'same') > .05, np.ones(k) / k, 'same')
-    g = db(-15.5) * (1 - hab) + db(-19.5) * hab
+    g = db(-17) * (1 - hab) + db(-22) * hab
     for i in (2, 10, 16): 
         for h in E.HITS[i]: a, z = int((h - .06) * SR), int((h + .22) * SR); g[a:z] *= .6
+    for i, l in enumerate(E.L):                                         # la musica cede en la ultima silaba de cada frase, la mas facil de tapar
+        if l['text'] != 'huss': a, z = int((l['t1'] - .40) * SR), int((l['t1'] + .05) * SR); g[a:z] *= .5
     g = np.convolve(g, np.ones(2400) / 2400, 'same'); g[int(P['FIN']['t'] * SR):] = db(-11)
     mm = m * g[:, None]; mix = v[:, None] * [1, 1] * .92 + mm + fx + am
     for n, x in (('musica', mm), ('efectos', fx), ('ambiente', am)): sf.write(os.path.join(OUT, n + '.wav'), x.astype('f4'), SR, subtype='FLOAT')
     sf.write(os.path.join(OUT, 'pre.wav'), mix.astype('f4'), SR, subtype='FLOAT')
-    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', os.path.join(OUT, 'pre.wav'), '-af', 'volume=2.9dB,alimiter=limit=0.84:attack=2:release=50:level=disabled', '-ar', str(SR), '-c:a', 'pcm_s16le', os.path.join(OUT, 'mezcla.wav')], check=True)
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', os.path.join(OUT, 'pre.wav'), '-af', 'volume=4.2dB,alimiter=limit=0.86:attack=5:release=120:level=disabled:latency=1', '-ar', str(SR), '-c:a', 'pcm_s16le', os.path.join(OUT, 'mezcla.wav')], check=True)
     r = subprocess.run(['ffmpeg', '-hide_banner', '-i', os.path.join(OUT, 'mezcla.wav'), '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr.split('Summary:')[-1]
     print(' '.join(r.split()))
     e = lambda x: 20 * np.log10(np.sqrt((x[hab > .9] ** 2).mean()) + 1e-9)

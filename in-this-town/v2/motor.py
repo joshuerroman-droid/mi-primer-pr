@@ -1,11 +1,10 @@
 """Motor de planos de la v0.2.
 Cada escenario se arma UNA vez y rinde todos sus planos en el mismo proceso. Cada plano guarda
-pistas (tiempo, valor) que se evaluan por cuadro. Para ahorrar render:
-  * planos con camara fija: los personajes se animan en doses (12 poses por segundo) y el
-    movimiento de camara es un zoom digital a 24 fps en el montaje;
+pistas (tiempo, valor) que se evaluan por cuadro. Preliminar: 720x1280 a 30 fps, una pose nueva en cada
+cuadro, zoom hecho con el lente y limpieza de grano (OpenImageDenoise). Para ahorrar render:
   * si nada cambio respecto a un cuadro ya hecho del mismo plano, se copia en lugar de renderizar.
 Opciones: --planos A1,B1  --quieto ID:seg,ID:seg (fotos de control)  --ndc (encuadre en numeros, sin render)
-          --final (1080x1920, sin doses, zoom hecho con la camara)  --samples n  --rapido (fotos chicas)
+          --final (1080x1920, mas muestras y sombras)  --samples n  --rapido (fotos chicas)
           --rehacer (ignora los cuadros que ya estan en disco; sin esto, un render interrumpido se retoma)
           --blend archivo.blend (guarda el proyecto con la animacion en keyframes)"""
 import math, os, shutil, sys, time
@@ -21,7 +20,7 @@ def _arg(n, d=None):
 FINAL = '--final' in sys.argv
 RAPIDO = '--rapido' in sys.argv
 REHACER = '--rehacer' in sys.argv                          # sin esto, los cuadros que ya estan en disco se conservan
-SAMPLES = int(_arg('--samples', 16 if FINAL else 2 if RAPIDO else 5))
+SAMPLES = int(_arg('--samples', 16 if FINAL else 2 if RAPIDO else 4))
 OUT = os.path.join(ROOT, 'out', 'v2', 'final' if FINAL else 'animatica' if RAPIDO else 'previo')
 
 SENT = {'L L': (-88, 0, -4), 'R L': (-88, 0, 4)}
@@ -94,13 +93,25 @@ class Plano:
         s.tr[('w', ch)] = (periodo, amp, fase)
         for n, v in PARADO.items(): s.pose(ch, 0, **{n: v})
 
+def limpia_grano(sc):
+    """compositor: quita el grano de las sombras guiandose por el color y las normales, para no borrar texturas ni bordes"""
+    vl = sc.view_layers[0]; vl.use_pass_normal = vl.use_pass_diffuse_color = True
+    ng = bpy.data.node_groups.new('limpia_grano', 'CompositorNodeTree'); ng.interface.new_socket('Image', in_out='OUTPUT', socket_type='NodeSocketColor')
+    rl, dn, out = (ng.nodes.new(n) for n in ('CompositorNodeRLayers', 'CompositorNodeDenoise', 'NodeGroupOutput'))
+    if not FINAL: dn.inputs['Prefilter'].default_value = 'None'; dn.inputs['Quality'].default_value = 'Fast'      # tres veces mas rapido y casi igual
+    ng.links.new(rl.outputs['Image'], dn.inputs['Image']); ng.links.new(rl.outputs['Normal'], dn.inputs['Normal'])
+    ng.links.new(next(o for o in rl.outputs if o.name in ('Diffuse Color', 'DiffCol')), dn.inputs['Albedo']); ng.links.new(dn.outputs['Image'], out.inputs['Image'])
+    sc.compositing_node_group = ng; sc.render.use_compositing = True
+    sc.render.filter_size = 1.0                                # con el filtro normal (1.5) el grano queda correlacionado y no se limpia
+
 class Escena:
     def __init__(s, nombre, exterior=False):
         s.n = nombre; bpy.ops.wm.read_factory_settings(use_empty=True); s.sc = bpy.context.scene
         city._protos.clear(); city.render_settings(samples=SAMPLES); s.sc.render.fps = E.FPS
         ev = s.sc.eevee
         if not FINAL:
-            s.sc.render.resolution_percentage = 25 if RAPIDO else 50; ev.shadow_ray_count = 1; ev.shadow_step_count = 3
+            s.sc.render.resolution_x, s.sc.render.resolution_y = (1080, 1920) if RAPIDO else (720, 1280); s.sc.render.resolution_percentage = 25 if RAPIDO else 100; ev.shadow_ray_count = 3; ev.shadow_step_count = 3; ev.shadow_resolution_scale = .5
+        if not RAPIDO: limpia_grano(s.sc)
         s.sc.render.use_simplify = True; s.sc.render.simplify_subdivision_render = 2 if FINAL else 1
         s.cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); s.sc.collection.objects.link(s.cam); s.sc.camera = s.cam
         s.cam.data.clip_end = 2000 if exterior else 400
@@ -170,7 +181,7 @@ class Escena:
                 for n, nd in k[1].face_nodes.items(): nd.image_user.frame_offset = f.get(n, 0)
             elif k[0] == 'c':
                 r = _val(v, t); s.cam.location = r[:3]; s.cam.rotation_euler = (Vector(r[3:6]) - Vector(r[:3])).to_track_quat('-Z', 'Y').to_euler(); s.cam.data.lens = r[6]
-                if FINAL and p.d['zoom'] and not s.crudo: s.cam.data.lens = r[6] * E.zoom(p.d, t)
+                if p.d['zoom'] and not s.crudo: s.cam.data.lens = r[6] * E.zoom(p.d, t); firma.append(round(s.cam.data.lens, 4))
             elif k[0] == 'o':
                 r = _val(v, t); k[1].location = r[:3]; k[1].rotation_euler.z = math.radians(r[3])
             elif k[0] == 'v':
@@ -193,7 +204,7 @@ class Escena:
                     if ('w', ch) in p.tr and 'Arm' in n: continue
                     b = _val(p.tr[k], t) if k in p.tr else (0, 0, 0); q = m * math.sin(w + f)
                     pb.rotation_euler = [math.radians(x + y * q) for x, y in zip(b, a)]
-                firma.append(round(math.sin(w), 2))
+                firma.append(round(w, 3))
         d = s.cam.data.dof; d.use_dof = p.dof is not None
         if p.dof: d.focus_object, d.aperture_fstop = p.dof
         return tuple(firma)
@@ -234,7 +245,6 @@ class Escena:
             visto = {}; q = time.time(); m = 0
             for f in range(p.d['a'], p.d['b']):
                 j = f - p.d['a']; t = j / E.FPS
-                if not FINAL and not p.mov and not any(a <= t <= b for a, b in p.unos): t = (j - j % 2) / E.FPS
                 fi = s.aplica(p, t); dst = f'{OUT}/{f:04d}.png'
                 if not REHACER and _entero(dst): visto.setdefault(fi, dst); continue          # retoma un render interrumpido
                 if fi in visto: shutil.copyfile(visto[fi], dst); continue
