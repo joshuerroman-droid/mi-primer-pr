@@ -3,7 +3,7 @@ Uso: python montaje.py            -> preliminar 540x960 desde out/v2/previo
      python montaje.py --final    -> 1080x1920 desde out/v2/final (ahi el zoom ya lo hizo la camara)
      --hoja  solo genera hojas de contacto del montaje, sin codificar
 Tambien escribe subtitulos_v0.2.srt con los mismos cortes que se ven en pantalla."""
-import math, os, shutil, subprocess, sys
+import math, multiprocessing, os, shutil, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); sys.path.insert(0, HERE)
@@ -115,7 +115,11 @@ def srt(tr, ruta):
     with open(ruta, 'w', encoding='utf-8') as o:
         for i, (a, b, tz) in enumerate(tr): o.write(f'{i + 1}\n{m(max(0, a))} --> {m(b)}\n{" ".join(w for w, _, _ in tz)}\n\n')
 
-faltan = []
+faltan = []; _tr = None
+def prepara():
+    global _tr; _tr = pista()
+def trabajo(f): n = len(faltan); return cuadro(f, _tr).tobytes(), len(faltan) > n
+
 def main():
     tr = pista(); srt(tr, os.path.join(SAL, 'subtitulos_v0.2.srt')); n = round(E.TOTAL * E.FPS)
     if '--hoja' in sys.argv:
@@ -128,6 +132,8 @@ def main():
     q = subprocess.Popen([ffmpeg(), '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(E.FPS), '-i', '-', '-i', mezcla(),
         '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-profile:v', 'high', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
         '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-t', str(E.TOTAL), '-movflags', '+faststart', dst], stdin=subprocess.PIPE)
-    for f in range(n): q.stdin.write(cuadro(f, tr).tobytes())
+    with multiprocessing.Pool(min(8, os.cpu_count() or 2), prepara) as pool:                    # los cuadros se componen en paralelo, por tandas para no llenar la memoria
+        for a in range(0, n, 96):
+            for f, (x, falta) in zip(range(a, n), pool.map(trabajo, range(a, min(n, a + 96)), chunksize=4)): q.stdin.write(x); falta and faltan.append(f)
     q.stdin.close(); assert q.wait() == 0; print('OK', dst, n, 'cuadros; faltan', len(faltan), faltan[:5])
 if __name__ == '__main__': main()

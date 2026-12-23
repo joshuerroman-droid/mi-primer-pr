@@ -123,12 +123,17 @@ def ambiente():
             while q < p['t'] + p['dur'] - .05: n = int(.03 * SR); pon(x, q, bp(rng.standard_normal(n), 1800, 5200) * caida(n, .0005, .005), db(-33 if int(q * 2) % 2 else -35), .35); q += .5
     return x
 
+def realza(v):
+    """sube hasta 7 dB lo que la voz dice bajito (finales de frase, consonantes); no toca los silencios ni lo fuerte"""
+    w = int(.014 * SR); L = 10 * np.log10(np.convolve(v ** 2, np.ones(w) / w, 'same') + 1e-12); r = L - np.percentile(L[L > -50], 90)
+    g = np.interp(r, [-46, -36, -26, -14, -6], [0, 5, 7, 2, 0]); k = int(.010 * SR); return v * db(np.convolve(g, np.ones(k) / k, 'same'))
+
 def voz():
     """narracion limpia -> ecualizacion leve, compresion y volumen parejo; no se altera el tono"""
     src = os.path.join(ROOT, 'assets/narracion_v2/narracion_v0.2.wav'); dst = os.path.join(OUT, 'voz.wav')
-    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', src, '-af', 'highpass=f=85,equalizer=f=280:t=q:w=1.1:g=-2,equalizer=f=3300:t=q:w=1.0:g=2.5,acompressor=threshold=-24dB:ratio=3:attack=6:release=110:makeup=3dB,'
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', src, '-af', 'highpass=f=85,equalizer=f=280:t=q:w=1.1:g=-2,equalizer=f=3300:t=q:w=1.0:g=2.5,highshelf=f=6500:g=2,acompressor=threshold=-24dB:ratio=3:attack=6:release=110:makeup=3dB,'
                     'volume=6dB,alimiter=limit=0.80:attack=3:release=60:level=disabled', '-ar', str(SR), '-ac', '1', '-c:a', 'pcm_f32le', dst], check=True)
-    v, _ = sf.read(dst); y = np.zeros(N); y[:min(N, len(v))] = v[:N]; return y
+    v, _ = sf.read(dst); y = np.zeros(N); y[:min(N, len(v))] = v[:N]; y = realza(y); sf.write(dst, y.astype('f4'), SR, subtype='FLOAT'); return y
 
 def main():
     os.makedirs(OUT, exist_ok=True); v = voz(); m, fx, am = musica(), efectos(), ambiente()
