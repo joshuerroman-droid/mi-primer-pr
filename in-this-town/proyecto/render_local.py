@@ -21,7 +21,7 @@ if args and args[0].endswith('.blend'): bpy.ops.wm.open_mainfile(filepath=os.pat
 op = lambda n, d: args[args.index(n) + 1] if n in args else d
 sc = bpy.context.scene; AQUI = os.path.dirname(bpy.data.filepath); NOMBRE = os.path.splitext(os.path.basename(bpy.data.filepath))[0]
 SAL = os.path.abspath(os.path.join(AQUI, '..', 'out', 'v2', 'final')); os.makedirs(SAL, exist_ok=True)
-TOTAL_CUADROS = 1417                                              # los 23 restantes son la tarjeta final, que se dibuja en el montaje
+TOTAL_CUADROS = 1772                                              # los 28 restantes son la tarjeta final, que se dibuja en el montaje
 sc.eevee.taa_render_samples = int(op('--muestras', sc.eevee.taa_render_samples)); sc.render.resolution_percentage = int(op('--escala', 100))
 camaras = sorted((m.frame, m.name, m.camera) for m in sc.timeline_markers if m.camera); b = list(sc['planos']); fin = dict(zip(b[::2], b[1::2]))
 planos = [(n, a, fin[a], c) for a, n, c in camaras if '--planos' not in args or n in op('--planos', '').split(',')]

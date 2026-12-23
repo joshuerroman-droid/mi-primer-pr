@@ -1,15 +1,15 @@
 # Proyecto editable y render en tu PC (v0.2)
 
-Seis proyectos de Blender, uno por escenario. Cada plano tiene su propia cámara y su marcador en la línea de tiempo, y la actuación ya está en keyframes. El número de cuadro es el mismo del video final (24 cuadros por segundo), así que el cuadro 1181 de `ciudad.blend` es el cuadro 1181 del montaje.
+Seis proyectos de Blender, uno por escenario. Cada plano tiene su propia cámara y su marcador en la línea de tiempo, y la actuación ya está en keyframes. El número de cuadro es el mismo del video final (30 cuadros por segundo), así que el cuadro 1500 de `ciudad.blend` es el cuadro 1500 del montaje.
 
 | Archivo | Planos | Qué pasa |
 |---|---|---|
-| `ciudad.blend` | A1 (0 a 24), A2 (25 a 59), C1 (196 a 269), O1 (1128 a 1180), O2 (1181 a 1256) | El barrio, la banca, el control de acceso y la llegada del alcalde |
-| `cuarto.blend` | B1 (60 a 115), D1 (270 a 311), D2 (312 a 355) | Cuarto del narrador |
-| `hospital.blend` | H1 (116 a 160), H2 (161 a 195) | Recuerdo del nacimiento |
-| `muni.blend` | E1 (356 a 404), E2 (405 a 441), F1 (442 a 489), F2 (490 a 528), G1 (529 a 591), G2 (592 a 621), I1 (622 a 685), J1 (686 a 732), J2 (733 a 768) | Pasillo, sala de espera, despacho y computadora pública |
-| `concejo.blend` | L1 (854 a 904), L2 (905 a 950), M1 (951 a 992), M2 (993 a 1023) | Sesión extraordinaria |
-| `sala.blend` | K1 (769 a 820), K2 (821 a 853), N1 (1024 a 1076), N2 (1077 a 1127), P1 (1257 a 1304), P2 (1305 a 1374), P3 (1375 a 1416) | Sala de la casa, los nueve años y el final |
+| `ciudad.blend` | A1 (0 a 30), A2 (31 a 74), C1 (244 a 336), O1 (1410 a 1475), O2 (1476 a 1571) | El barrio, la banca, el control de acceso y la llegada del alcalde |
+| `cuarto.blend` | B1 (75 a 144), D1 (337 a 389), D2 (390 a 443) | Cuarto del narrador |
+| `hospital.blend` | H1 (145 a 200), H2 (201 a 243) | Recuerdo del nacimiento |
+| `muni.blend` | E1 (444 a 506), E2 (507 a 552), F1 (553 a 612), F2 (613 a 660), G1 (661 a 738), G2 (739 a 777), I1 (778 a 857), J1 (858 a 915), J2 (916 a 960) | Pasillo, sala de espera, despacho y computadora pública |
+| `concejo.blend` | L1 (1068 a 1130), L2 (1131 a 1188), M1 (1189 a 1241), M2 (1242 a 1279) | Sesión extraordinaria |
+| `sala.blend` | K1 (961 a 1025), K2 (1026 a 1067), N1 (1280 a 1346), N2 (1347 a 1409), P1 (1572 a 1631), P2 (1632 a 1717), P3 (1718 a 1771) | Sala de la casa, los nueve años y el final |
 
 ## Antes de empezar
 
@@ -22,7 +22,7 @@ Seis proyectos de Blender, uno por escenario. Cada plano tiene su propia cámara
 | Paso | Doble clic en | Qué hace |
 |---|---|---|
 | 1 | `1_medir.bat` | Renderiza un cuadro de cada plano a 1080×1920 y te dice cuánto tardará el video completo en tu PC. También escribe el nombre de la tarjeta que está usando. |
-| 2 | `2_renderizar.bat` | Renderiza los 1417 cuadros en `out/v2/final`. Si se corta, ábrelo de nuevo y sigue donde quedó. |
+| 2 | `2_renderizar.bat` | Renderiza los 1772 cuadros en `out/v2/final`. Si se corta, ábrelo de nuevo y sigue donde quedó. |
 | 3 | `3_montar.bat` | Agrega zoom de golpe, subtítulos, color, audio y tarjeta final. Deja `out/v2/in_this_town_v0.2_1080x1920.mp4`. |
 
 Si el paso 1 dice que la tarjeta es Intel o AMD y no «NVIDIA GeForce RTX 3050», ve a Configuración de Windows, Sistema, Pantalla, Gráficos, agrega `blender.exe` y elige «Alto rendimiento». Si Blender está en otra carpeta, corrige la ruta en `configuracion.bat`.

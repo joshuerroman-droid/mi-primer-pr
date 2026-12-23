@@ -39,7 +39,7 @@ nació durante
 una promoción
 
 11
-00:00:07,212 --> 00:00:08,167
+00:00:07,212 --> 00:00:08,133
 del Día de la Madre.
 
 12
@@ -51,7 +51,7 @@ Tiene acceso gratuito
 a la ciudad
 
 14
-00:00:09,910 --> 00:00:11,250
+00:00:09,910 --> 00:00:11,233
 hasta los 25 años.
 
 15
@@ -83,7 +83,7 @@ a la municipalidad
 para modificar
 
 22
-00:00:17,426 --> 00:00:18,417
+00:00:17,426 --> 00:00:18,433
 su fecha de nacimiento.
 
 23
@@ -99,7 +99,7 @@ que esa función
 era exclusiva
 
 26
-00:00:20,995 --> 00:00:22,042
+00:00:20,995 --> 00:00:22,033
 de los ciudadanos premium.
 
 27
@@ -111,7 +111,7 @@ Kevin solicitó
 los siete días
 
 29
-00:00:23,702 --> 00:00:24,667
+00:00:23,702 --> 00:00:24,633
 de prueba gratuita.
 
 30
@@ -135,7 +135,7 @@ Ahora Kevin tiene
 24 años
 
 35
-00:00:27,876 --> 00:00:28,583
+00:00:27,876 --> 00:00:28,600
 nuevamente.
 
 36
@@ -143,7 +143,7 @@ nuevamente.
 El alcalde descubrió
 
 37
-00:00:29,602 --> 00:00:30,542
+00:00:29,602 --> 00:00:30,533
 lo que habíamos hecho
 
 38
@@ -151,7 +151,7 @@ lo que habíamos hecho
 y prohibió
 
 39
-00:00:31,011 --> 00:00:32,042
+00:00:31,011 --> 00:00:32,033
 las pruebas gratuitas.
 
 40
@@ -167,7 +167,7 @@ ya había activado
 la renovación automática
 
 43
-00:00:34,767 --> 00:00:35,583
+00:00:34,767 --> 00:00:35,600
 de su cumpleaños.
 
 44
@@ -175,7 +175,7 @@ de su cumpleaños.
 Intentaron desactivarla
 
 45
-00:00:36,920 --> 00:00:37,708
+00:00:36,920 --> 00:00:37,700
 durante una sesión
 
 46
@@ -191,7 +191,7 @@ del concejo municipal.
 No recordaban
 
 49
-00:00:40,549 --> 00:00:41,375
+00:00:40,549 --> 00:00:41,400
 la contraseña.
 
 50
@@ -231,7 +231,7 @@ teniendo 24.
 Ayer, el alcalde
 
 59
-00:00:48,147 --> 00:00:49,208
+00:00:48,147 --> 00:00:49,200
 vino a nuestra casa.
 
 60
@@ -243,7 +243,7 @@ No llevaba uniforme
 ni estaba acompañado
 
 62
-00:00:51,410 --> 00:00:52,375
+00:00:51,410 --> 00:00:52,400
 por sus secretarios.
 
 63
