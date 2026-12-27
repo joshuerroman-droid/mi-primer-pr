@@ -15,7 +15,7 @@ FUENTE = os.path.join(ROOT, 'assets/fuentes/Inter-Black.otf'); MARCA = os.path.j
 BLANCO, AMARILLO, TINTA = (255, 255, 255), (255, 214, 64), (14, 14, 18)
 CY, TAM, BORDE = .705, 88, 11            # centro vertical, cuerpo y contorno (medidas sobre 1080)
 ANCHO = .75                              # ancho util: deja libre la columna de botones de TikTok (unos 140 px a la derecha)
-CY_PLANO = dict(K2=.60, N1=.60, H2=.535)  # en estos planos el texto sube para no tapar las velas con el 24 ni el cartel de la caja
+CY_PLANO = dict(K2=.60, N1=.60, H2=.535, Q2=.565)  # en estos planos el texto sube para no tapar las velas con el 24, el cartel de la caja ni el teclado
 HUSS = '*Huss,*|*huss,*|*huss.*'
 # '|' separa lo que aparece junto; *asteriscos* marcan las unicas palabras destacadas
 TROZOS = ['En esta ciudad,|todo funciona|con *suscripción.*', 'Excepto *yo.*', HUSS, 'Mi amigo Kevin|nació durante|una *promoción*|del Día de la Madre.',
@@ -24,7 +24,7 @@ TROZOS = ['En esta ciudad,|todo funciona|con *suscripción.*', 'Excepto *yo.*', 
     'El alcalde descubrió|lo que habíamos hecho|y *prohibió*|las pruebas gratuitas.', 'Pero Kevin|ya había activado|la *renovación* *automática*|de su cumpleaños.',
     'Intentaron desactivarla|durante una sesión|extraordinaria|del concejo municipal.', 'No recordaban|la *contraseña.*', HUSS, 'Han pasado|*nueve* *años*|desde entonces.', 'Kevin sigue|teniendo *24.*',
     'Ayer, el alcalde|vino a nuestra casa.', 'No llevaba|*uniforme.*', 'Quería hablar|con Kevin|en *privado.*', 'Su esposa|cumple *50*|el próximo lunes.',
-    'Preguntó si todavía|quedaba alguna|*prueba* *gratuita.*', HUSS]
+    'Preguntó|si todavía quedaba|alguna *prueba* *gratuita.*', HUSS]
 
 def pista():
     """[(inicio, fin, [(palabra, destacada, inicio_palabra)])]"""

@@ -81,7 +81,7 @@ def ciudad():
     p = e.plano('O2'); p.sol(-60, 62); AX = -.44 * T; HY -= 2.2; D = p.d['dur']
     p.en(al, AX, HY, 90); p.pose(al, 0, **PARADO); p.cara(al, (0, 'stern')); parpadea(p, al, 'stern', 'dead_blink', 1.02)
     LIN(p, v[2], .40 * T, HY + 7, -1, 4.5)
-    p.camara((0, (AX - 8.4, HY - 1.6, 1.5), (AX, HY, 1.0), 44), (.10, (AX - 8.4, HY - 1.6, 1.5), (AX, HY, 1.0), 44), (.88, (AX - 9.2, HY - 1.2, 5.0), (AX, HY, 3.95), 44), (D, (AX - 8.6, HY - 1.0, 5.1), (AX, HY, 4.1), 44))
+    p.camara((0, (AX - 8.6, HY - 1.6, 2.2), (AX, HY, 1.7), 44), (1.12, (AX - 9.2, HY - 1.2, 5.0), (AX, HY, 3.95), 44), (D, (AX - 8.6, HY - 1.0, 5.1), (AX, HY, 4.1), 44))
     e.listo()
 
 # ------------------------------------------------------------------------------------------ CUARTO DEL NARRADOR

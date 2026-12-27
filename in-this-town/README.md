@@ -48,7 +48,7 @@ El proyecto editable y las instrucciones para renderizar en una PC con RTX 3050 
 | N1 | 0:42.7 | Sala | Han pasado nueve años desde entonces. | Nueve años en dos segundos: cambian calendario, luz y narrador. Kevin no se mueve y la pared se llena de fotos iguales. |
 | N2 | 0:44.9 | Sala | Kevin sigue teniendo 24. | Kevin bajo sus nueve fotos, todas con «24». |
 | O1 | 0:47.0 | Ciudad | Ayer, el alcalde vino a nuestra casa. | El alcalde llega caminando a la puerta, de espaldas. |
-| O2 | 0:49.1 | Ciudad | No llevaba uniforme. | La cámara sube desde las bermudas y el polo hasta su cara de siempre. |
+| O2 | 0:49.1 | Ciudad | No llevaba uniforme. | El alcalde en polo y bermudas, con su cara de siempre. |
 | P1 | 0:50.4 | Sala | Quería hablar con Kevin en privado. | Los tres en el sofá. El narrador quedó en medio. En la pared cuelga el cartel con el que el alcalde prohibió las pruebas gratuitas. |
 | P2 | 0:52.2 | Sala | Su esposa cumple 50 el próximo lunes. | El alcalde se inclina para hablar en voz baja. |
 | Q1 | 0:54.8 | Sala | Preguntó si todavía quedaba | El alcalde pregunta justo debajo de su propio cartel. La música se corta. |
@@ -91,7 +91,7 @@ La narración ya está generada en `assets/narracion_v2/`. Para rehacerla hacen 
 
 ## Render: qué se midió
 
-**Versión preliminar (720×1280, 30 cuadros por segundo), medida de verdad** en una máquina de 4 núcleos sin tarjeta gráfica: 1772 cuadros en 2 h 55 min con dos procesos a la vez, unos 5,9 s de reloj por cuadro. El final nuevo (planos O2 a R1) se renderizó aparte.
+**Versión preliminar (720×1280, 30 cuadros por segundo), medida de verdad** en una máquina de 4 núcleos sin tarjeta gráfica: 1772 cuadros en 2 h 55 min con dos procesos a la vez, unos 5,9 s de reloj por cuadro. El final nuevo (304 cuadros, planos O2 a R1) se renderizó aparte en 23 minutos.
 
 * Todos los cuadros se renderizan, con una pose nueva en cada uno.
 * Las sombras usan tres muestras por luz, el filtro de píxel mide 1,0 y OpenImageDenoise limpia el grano. Con el filtro normal de 1,5 el grano no se podía limpiar.
@@ -129,7 +129,7 @@ No se usaron personajes, ropa, escenarios, audio ni música de los creadores de 
 
 ## Lo que hay que saber antes de aprobar
 
-* **Voz sin escuchar:** la narración se revisó con medidas (transcripción, volumen, picos, sincronía), pero nadie la ha escuchado durante la producción. Whisper reconoce 153 de 154 palabras del guion en el audio del MP4, sin contar los HUSS. La que duda es «premium», que en la narración sola sí reconoce. Naturalidad y acento necesitan un oído humano.
+* **Voz sin escuchar:** la narración se revisó con medidas (transcripción, volumen, picos, sincronía), pero nadie la ha escuchado durante la producción. Whisper reconoce las 155 palabras del guion en el audio del MP4, sin contar los HUSS. Naturalidad y acento necesitan un oído humano.
 * **Voz sin saturar:** la primera preliminar aplicaba una curva de saturación, un compresor fuerte, un realce muy rápido y dos limitadores. Ahora solo lleva ecualización leve, una compresión suave y lenta, y un limitador que actúa muy pocas veces.
 * **Estilo de voz y HUSS:** la voz sube de tono 1,3 veces, como en los videos del género, donde aceleran el clip sin conservar el tono. El HUSS es una sílaba corta con voz, hecha con la misma voz del narrador. `narracion.py --tono 1` y `mezcla.py --anterior` rehacen la versión de antes.
 * **Motor de voz:** la referencia pedía ElevenLabs v3 con la voz Chris. La cuenta conectada casi no tenía caracteres disponibles y el plan gratuito no incluye licencia comercial, así que se usó Kokoro-82M, que es la segunda opción del encargo. No se usó Higgsfield en la v0.2.
