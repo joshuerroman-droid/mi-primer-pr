@@ -296,20 +296,14 @@
 },
 {
 "i": 20,
-"ps": "bˈino a βˈeɾnos. nˈo ʝeβˈaβa ˌunifˈoɾme nˈi estˈaβa ˌakompaɲˈaðo poɾ sus sˌekɾetˈaɾjos.",
-"n": 9,
+"ps": "bˈino a βˈeɾnos. nˈo ʝeβˈaβa ˌunifˈoɾme.",
+"n": 3,
 "starts": [
 0.2,
 0.375,
-0.725,
-1.275,
-1.375,
-1.75,
-2.5,
-2.65,
-2.8
+0.725
 ],
-"dur": 3.575
+"dur": 1.4
 },
 {
 "i": 21,
@@ -342,6 +336,21 @@
 },
 {
 "i": 23,
+"ps": "pɾˌeɣuntˈo si tˌoðaβˈia keðˈaβa alɣˈuna pɾuˈeβa ɣɾatwˈita.",
+"n": 7,
+"starts": [
+0.2,
+0.725,
+0.875,
+1.475,
+1.875,
+2.3,
+2.625
+],
+"dur": 3.325
+},
+{
+"i": 24,
 "ps": "xˈus.",
 "n": 1,
 "starts": [

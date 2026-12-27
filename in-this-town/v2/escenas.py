@@ -79,10 +79,9 @@ def ciudad():
     p = e.plano('O1'); p.sol(52, 44); p.camina(al, (-.44 * T, HY), (-.44 * T - 5.4, HY), 90, periodo=.7, amp=20); p.espalda(al)
     p.camara((0, (.02 * T, HY - 6.5, 6.6), (-.86 * T, HY + 1.2, 4.6), 37))
     p = e.plano('O2'); p.sol(-60, 62); AX = -.44 * T; HY -= 2.2; D = p.d['dur']
-    p.en(al, AX, HY, 90); p.pose(al, 0, **PARADO); p.cara(al, (0, 'stern'), (1.55, 'stern_l'), (2.02, 'dead_blink'), (2.12, 'stern_r'), (2.72, 'dead_blink'), (2.84, 'stern'))
-    mira(p, al, (1.45, 0, 0), (1.65, 0, 26), (1.98, 0, 26), (2.2, 0, -26), (2.66, 0, -26), (2.86, 0, 0))
+    p.en(al, AX, HY, 90); p.pose(al, 0, **PARADO); p.cara(al, (0, 'stern')); parpadea(p, al, 'stern', 'dead_blink', 1.02)
     LIN(p, v[2], .40 * T, HY + 7, -1, 4.5)
-    p.camara((0, (AX - 8.4, HY - 1.6, 1.5), (AX, HY, 1.0), 44), (.22, (AX - 8.4, HY - 1.6, 1.5), (AX, HY, 1.0), 44), (1.3, (AX - 9.2, HY - 1.2, 5.0), (AX, HY, 3.95), 44), (D, (AX - 8.6, HY - 1.0, 5.1), (AX, HY, 4.1), 44))
+    p.camara((0, (AX - 8.4, HY - 1.6, 1.5), (AX, HY, 1.0), 44), (.10, (AX - 8.4, HY - 1.6, 1.5), (AX, HY, 1.0), 44), (.88, (AX - 9.2, HY - 1.2, 5.0), (AX, HY, 3.95), 44), (D, (AX - 8.6, HY - 1.0, 5.1), (AX, HY, 4.1), 44))
     e.listo()
 
 # ------------------------------------------------------------------------------------------ CUARTO DEL NARRADOR
@@ -244,6 +243,7 @@ def sala():
     r0, r1 = [e.prop(e.lamina(q, (0, FY + 2.55, zc + 2.52), 5.75, 180, emite=1.0)) for q in ('renov0', 'renov1')]
     anio = [e.prop(e.lamina(f'anio{j}', (-.35, BY - .14, 9.0), 2.5, emite=.35)) for j in range(1, 10)]
     fotos = [e.prop(e.lamina('foto', (1.95 + (j % 3) * 1.36, BY - .14, 9.95 - (j // 3) * 1.52), 1.18, emite=.35)) for j in range(9)] if FOTO else []
+    bando = e.prop(e.lamina('prohibido', (-1.0, BY - .14, 8.7), 2.5, emite=.35))          # el bando que prohibe las pruebas, firmado por el propio alcalde
     # pastel con velas de numero
     tz = e.mueble('cake-birthday', 0, 7.2, 15, 4.2, zt, True, 'food')[0]; cera = R.text_sign('24', (0, 7.1, zt + 1.62), 1.35, (1, .72, .10), extrude=.09); borde = R.text_sign('24', (0, 7.16, zt + 1.62), 1.35, (.80, .12, .22), extrude=.05); borde.data.offset = .055
     mesa = bpy.data.objects.new('tarta', None); e.sc.collection.objects.link(mesa); e.props.append(mesa)
@@ -274,10 +274,13 @@ def sala():
     p = e.plano('N2'); sof(p, k, 2.0); sof(p, n, -2.0); p.usa(*fotos, anio[8]); p.cara(k, (0, 'dead')); parpadea(p, k, 'dead', 'dead_blink', .85, 1.75); p.cara(n, (0, 'dead')); p.camara((0, (2.0, .2, 6.4), (2.0, 13.6, 6.15), 46))
     # la visita: el narrador sigue sentado en medio
     def trio(p):
-        sof(p, al, -3.35, -.7); sof(p, n, 0); sof(p, k, 3.35, -.7, MESA); p.usa(*fotos); pastel(p, 1.9); teclado(p, 3.35, SY - 2.45, 2.9 + 1.06)
+        sof(p, al, -3.35, -.7); sof(p, n, 0); sof(p, k, 3.35, -.7, MESA); p.usa(*fotos, bando); pastel(p, 1.9); teclado(p, 3.35, SY - 2.45, 2.9 + 1.06)
     p = e.plano('P1'); trio(p); p.cara(k, (0, 'dead')); parpadea(p, k, 'dead', 'dead_blink', 1.3); p.cara(n, (0, 'dead'), (1.3, 'side_l')); p.cara(al, (0, 'stern'), (.65, 'stern_r')); mira(p, al, (0, 0, 0), (.55, 0, 0), (.8, 0, 30)); p.camara((0, (0, -6.6, 7.0), (0, 13, 4.7), 35))
     p = e.plano('P2'); trio(p); r = p.rel; p.cara(al, (0, 'stern_r')); p.habla(al, r(E.ini(22)), r(E.fin(22)), 'stern', 'stern_talk'); p.cara(al, (r(E.fin(22)), 'awk_r')); mira(p, al, (0, 0, 30), (.25, 0, 16)); p.pose(al, 0, **{'Upper Torso': (0, 0, 0)}); p.pose(al, .55, **{'Upper Torso': INCLINA}); p.cara(n, (0, 'side_l'), (1.25, 'dead')); parpadea(p, n, 'dead', 'dead_blink', 2.1); p.camara((0, (-1.75, -1.6, 6.5), (-1.7, 13, 5.45), 43))
-    p = e.plano('P3'); trio(p); p.cara(al, (0, 'side_r')); p.cara(n, (0, 'dead')); p.cara(k, (0, 'dead')); p.huss(k, 23, cara='flat_huss', luego='dead'); D = p.d['dur']; p.cara(al, (D - .62, 'dead')); mira(p, al, (0, 0, 24), (D - .8, 0, 24), (D - .6, 0, 0))
+    # el remate: pregunta por una prueba gratuita debajo de su propio bando; Kevin mira la tecla
+    p = e.plano('Q1'); trio(p); r = p.rel; p.cara(al, (0, 'stern_r')); p.habla(al, r(E.ini(23)), p.d['dur'], 'stern', 'stern_talk'); mira(p, al, (0, 0, 16)); p.pose(al, 0, **{'Upper Torso': INCLINA}); p.cara(n, (0, 'dead')); p.camara((0, (-6.6, 1.2, 6.2), (-2.35, 13, 6.3), 40))
+    p = e.plano('Q2'); trio(p); p.cara(k, (0, 'side_l'), (.62, 'dead_blink'), (.74, 'dead')); mira(p, k, (0, 0, -24), (.55, 0, -24), (.80, 24, 0)); p.cara(n, (0, 'side_r')); mira(p, n, (0, 0, 24)); p.camara((0, (3.0, 1.0, 6.9), (3.0, 13, 5.35), 46))
+    p = e.plano('R1'); trio(p); p.cara(al, (0, 'side_r')); p.cara(n, (0, 'dead')); p.cara(k, (0, 'dead')); p.huss(k, 24, cara='flat_huss', luego='dead'); D = p.d['dur']; p.cara(al, (D - .62, 'dead')); mira(p, al, (0, 0, 24), (D - .8, 0, 24), (D - .6, 0, 0))
     mira(p, n, (0, 0, 0), (D - .62, 0, 0), (D - .42, -1, 30)); p.camara((0, (7.0, 1.4, 7.1), (.05, 13, 5.1), 31.5))      # de costado: las tres caras en profundidad y el pastel adelante; el narrador termina mirando a camara
     key = e.luz((0, 4, 10.7), 14, 2100, (1, .92, .82)); e.luz((0, -7, 8.5), 7, 1000, (1, .93, .85), (62, 0, 0), False); e.luz((8.9, 14, 7), 2, 160, (1, .75, .45), (0, 0, 0), False); e.luz((0, 9, 9.5), 7, 500, (1, .95, .9), (-55, 0, 0), False); e.luz((0, FY + 3.4, 5.4), 4, 260, (.8, .88, 1), (90, 0, 0), False)
     tonos.tono(key, *[(j * st, 2100, TON[j % 4]) for j in range(9)])

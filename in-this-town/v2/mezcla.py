@@ -1,15 +1,15 @@
 """Mezcla de la v0.2: narracion + musica original + ambiente y efectos discretos, todo generado por codigo.
 Uso: python mezcla.py   ->  out/v2/audio/{voz,musica,ambiente,efectos,mezcla}.wav
-     python mezcla.py --estilo   ->  out/v2/audio_estilo/: variante con la receta medida en los videos de referencia (voz de
-     narracion_tono.wav, musica constante unos 16 dB bajo la voz y pocos efectos, pero claros)
+Receta medida en los videos de referencia: musica constante unos 16 dB bajo la voz y pocos efectos, pero claros.
+     python mezcla.py --anterior   ->  out/v2/audio_anterior/: la mezcla de antes (requiere narracion.py --tono 1)
 La musica es una composicion propia de 24 compases a 96 BPM (cuerda pulsada, bajo, marimba y escobillas suaves). Se calla en el
-remate ("Su esposa cumple 50...") para que el chiste caiga en silencio y solo vuelve en la tarjeta final."""
+remate ("Preguntó si todavía...") para que el chiste caiga en silencio y solo vuelve en la tarjeta final."""
 import os, subprocess, sys
 import numpy as np, soundfile as sf
 from scipy.signal import lfilter, butter, sosfilt, fftconvolve
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); sys.path.insert(0, HERE)
 import escaleta as E
-SR = 48000; N = int(E.TOTAL * SR); ESTILO = '--estilo' in sys.argv; OUT = os.path.join(ROOT, 'out', 'v2', 'audio_estilo' if ESTILO else 'audio'); rng = np.random.default_rng(24)
+SR = 48000; N = int(E.TOTAL * SR); ESTILO = '--anterior' not in sys.argv; OUT = os.path.join(ROOT, 'out', 'v2', 'audio' if ESTILO else 'audio_anterior'); rng = np.random.default_rng(24)
 P = E.PLANOS
 db = lambda x: 10 ** (x / 20)
 hz = lambda m: 440 * 2 ** ((m - 69) / 12)
@@ -44,7 +44,7 @@ def musica():
     A = dict(Am=(45, (57, 60, 64, 67, 71)), D9=(38, (57, 60, 64, 66, 69)), C=(48, (60, 64, 67, 71, 74)), F=(41, (57, 60, 64, 65, 69)), E7=(40, (56, 59, 62, 64, 68)), G=(43, (59, 62, 65, 67, 69)))
     comp = 'Am D9 C G Am D9 Am D9 Am D9 F E7 Am D9 F E7 Am D9 Am D9 F E7'.split(); b = 60 / 96; s = b / 2; m = np.zeros((N, 2))
     patron = [(0, 0, 1), (1, 2, .6), (2, 3, .8), (3.5, 1, .55), (4.5, 2, .75), (5.5, 4, .65), (6.5, 3, .6), (7.5, 2, .45)]
-    corta = E.PLANOS['P2']['t'] - .05                                     # silencio antes del remate
+    corta = E.PLANOS['Q1']['t'] - .02                                     # silencio antes del remate
     for c, ac in enumerate(comp):
         t0 = c * 4 * b; raiz, nt = A[ac]; flash = 4.75 <= t0 < 7.6; conf = 27 <= t0 < 42; fin = t0 >= 47
         for k, (q, j, v) in enumerate(patron):
@@ -89,7 +89,7 @@ def hoja(): n = int(.09 * SR); z = bp(rng.standard_normal(n), 1800, 7500) * np.s
 
 def efectos():
     x = np.zeros((N, 2)); t = lambda p, s=0.0: P[p]['t'] + s
-    for i in (2, 10, 16, 23):
+    for i in E.HITS:
         for h in E.HITS[i]: pon(x, h - .012, tecla(True), db(-19))       # la tecla Enter, debajo de la exhalacion y apenas antes
     for pid, per, v in (('C1', .66, -30), ('E1', .66, -31), ('O1', .70, -30)):  # pasos en cada apoyo
         k = 0
@@ -121,7 +121,7 @@ def efectos_estilo(x):
     for p in ('H1', 'C1', 'O1'): pon(x, P[p]['t'] - .20, soplo(), db(-23))                       # entra y sale el recuerdo; salto al presente
     pon(x, silencios()[0][0] - .22, freno(), db(-21))
     for k in (0, .5): pon(x, P['M1']['t'] + .02 + k, grillo(), db(-27), .3)
-    for i in (2, 10, 16, 23):
+    for i in E.HITS:
         for h in E.HITS[i]: pon(x, h - .012, tecla(True), db(-15))                                # la tecla es nuestro rebote de balon
     return x
 
@@ -153,7 +153,7 @@ def acerca(v):
 
 def voz():
     """narracion limpia -> ecualizacion leve y una compresion suave y lenta. Sin saturacion ni limitador: la voz conserva sus picos"""
-    src = os.path.join(ROOT, 'assets/narracion_v2', 'narracion_tono.wav' if ESTILO else 'narracion_v0.2.wav'); dst = os.path.join(OUT, 'voz.wav')
+    src = os.path.join(ROOT, 'assets/narracion_v2', 'narracion_v0.2.wav' if ESTILO else 'narracion_tono_original.wav'); dst = os.path.join(OUT, 'voz.wav')
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', src, '-af', 'aformat=sample_fmts=fltp,highpass=f=80,equalizer=f=260:t=q:w=1.0:g=-1,highshelf=f=6500:g=-1.5,'
                     'acompressor=threshold=-20dB:ratio=1.35:attack=25:release=300:knee=6dB:detection=rms', '-ar', str(SR), '-ac', '1', '-c:a', 'pcm_f32le', dst], check=True)
     v, _ = sf.read(dst); y = np.zeros(N); y[:min(N, len(v))] = v[:N]; y = acerca(y); y *= (.72 if ESTILO else .62) / np.abs(y).max(); sf.write(dst, y.astype('f4'), SR, subtype='FLOAT'); return y

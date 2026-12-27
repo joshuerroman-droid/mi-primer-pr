@@ -6,7 +6,7 @@ L = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tie
 def ini(i): return L[i]['t0']
 def fin(i): return L[i]['t1']
 def pal(i, w): return next(t for x, t in L[i]['words'] if x.lower().startswith(w.lower()))
-HITS = {i: L[i]['hits'] for i in (2, 10, 16, 23)}
+HITS = {i: L[i]['hits'] for i in (2, 10, 16, 24)}
 # (plano, escenario, inicio, (zoom_ini, zoom_fin), centro del zoom)
 P = [
     ('A1', 'ciudad', 0.0, None), ('A2', 'ciudad', pal(0, 'funciona') - 0.08, (1.0, 1.07)),
@@ -24,8 +24,9 @@ P = [
     ('M1', 'concejo', ini(15) - 0.20, (1.0, 1.06)), ('M2', 'concejo', ini(16) - 0.14, (1.0, 1.03)),
     ('N1', 'sala', ini(17) - 0.16, (1.0, 1.04)), ('N2', 'sala', ini(18) - 0.10, (1.0, 1.08)),
     ('O1', 'ciudad', ini(19) - 0.16, (1.0, 1.06)), ('O2', 'ciudad', ini(20) - 0.08, None),
-    ('P1', 'sala', ini(21) - 0.08, (1.0, 1.05)), ('P2', 'sala', ini(22) - 0.28, (1.0, 1.08)),
-    ('P3', 'sala', ini(23) - 0.16, (1.0, 1.03)), ('FIN', 'marca', 59.05, None),
+    ('P1', 'sala', ini(21) - 0.08, (1.0, 1.05)), ('P2', 'sala', ini(22) - 0.20, (1.0, 1.06)),
+    ('Q1', 'sala', ini(23) - 0.10, (1.0, 1.05)), ('Q2', 'sala', pal(23, 'alguna') - 0.05, (1.0, 1.06)),
+    ('R1', 'sala', ini(24) - 0.16, (1.0, 1.03)), ('FIN', 'marca', fin(24) + 0.45, None),
 ]
 PLANOS = {}
 for k, (pid, esc, t, z) in enumerate(P):

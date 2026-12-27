@@ -1,31 +1,31 @@
 """Une las tomas elegidas en una sola narracion y saca los tiempos exactos de cada palabra.
 Entrada: carpeta con las tomas de narracion_tomas.py. Salida: narracion_v0.2.wav y tiempos.json.
-Aceleracion 1.09x con rubberband (conserva el tono). Las exhalaciones HUSS se hacen susurrando
-la propia voz: se conserva la forma del tracto vocal (LPC) y se cambia la vibracion por aire.
+Aceleracion 1.10x con rubberband.
 Si ya existe tiempos.json, cada frase conserva su inicio, porque los cortes del video ya renderizado
 dependen de el. Con --libre se calculan de nuevo.
---tono 1.3 hace la variante estilo «In this town»: voz mas aguda, como al acelerar un clip sin conservar el tono, y HUSS con voz
-en lugar de aire. No cambia ningun tiempo ni toca la narracion principal: escribe narracion_tono.wav."""
+El tono sube 1.3 veces, como en los videos «In this town» al acelerar un clip sin conservar el tono, y el HUSS lleva voz.
+--tono 1 hace la version anterior (tono original y HUSS de aire) en narracion_tono_original.wav, sin tocar la principal."""
 import json, os, subprocess, sys
 import numpy as np, librosa, scipy.signal as ss, soundfile as sf
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from guion import LINES
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '../assets/narracion_v2')
 SR, RATE, GAP = 24000, 1.10, 0.15
-COLA = {8: 7}                                 # frase: dB que se le suben a la ultima silaba
+COLA = {8: 7, 23: 5}                                 # frase: dB que se le suben a la ultima silaba
+VIVAS = {19: 1.16, 22: 1.18}                   # frases que se aceleran un poco mas: la toma lenta es la unica con el inicio limpio
 NIVEL = .10                                   # volumen medio de cada frase
-TONO = float(sys.argv.pop(sys.argv.index('--tono') + 1)) if '--tono' in sys.argv else 1.0
+TONO = float(sys.argv.pop(sys.argv.index('--tono') + 1)) if '--tono' in sys.argv else 1.3
 ARG = [a for a in sys.argv[1:] if a not in ('--libre', '--tono')]; TAKES = ARG[0] if ARG else os.path.join(OUT, 'tomas'); F_T = os.path.join(HERE, 'tiempos.json')
 ANCLA = {x['i']: x['t0'] for x in json.load(open(F_T, encoding='utf-8'))} if os.path.exists(F_T) and '--libre' not in sys.argv else {}
 # toma (velocidad de Kokoro) por frase: la mas agil cuyo inicio no se recorta segun Whisper
 PICK = {0: '1.20', 1: '1.12', 2: '1.12', 3: '1.12', 4: '1.20', 5: '1.12', 6: '1.20', 7: '1.27', 8: '1.27', 9: '1.20',
         10: '1.12', 11: '1.12', 12: '1.27', 13: '1.20', 14: '1.27', 15: '1.20', 16: '1.12', 17: '1.20', 18: '1.12',
-        19: '1.12', 20: '1.12', 21: '1.20', 22: '1.00', 23: '1.12'}
+        19: '1.12', 20: '1.00', 21: '1.27', 22: '1.12', 23: '1.27', 24: '1.12'}
 # a velocidad alta Kokoro casi borra la «s» final: se toma de la misma frase dicha mas lento y cae en la pausa que sigue
 ESE = {4: '1.12', 12: '1.12'}
 # pausa ANTES de cada frase cuando no es la habitual de 0.15 s
 PAUSE = {0: 0.12, 1: 0.26, 2: 0.18, 3: 0.28, 5: 0.18, 7: 0.42, 10: 0.18, 11: 0.28, 15: 0.34, 16: 0.2,
-         17: 0.3, 18: 0.22, 19: 0.3, 22: 0.5, 23: 0.32}
+         17: 0.3, 18: 0.22, 19: 0.3, 22: 0.32, 23: 0.28, 24: 0.28}
 rng = np.random.default_rng(4)
 
 def whisper(y):
@@ -70,9 +70,9 @@ def huss_voz(k):
     g = int(.006 * SR); b[:g] *= np.linspace(0, 1, g)
     return b / np.sqrt(np.mean(v ** 2)) * .16
 
-def stretch(x):
+def stretch(x, rate=RATE):
     p = subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af',
-                        f'rubberband=tempo={RATE}:pitch={TONO}:formant={"preserved" if TONO == 1 else "shifted"}:pitchq=quality', '-f', 'f32le', '-'],
+                        f'rubberband=tempo={rate}:pitch={TONO}:formant={"preserved" if TONO == 1 else "shifted"}:pitchq=quality', '-f', 'f32le', '-'],
                        input=x.astype('<f4').tobytes(), capture_output=True, check=True).stdout
     return np.frombuffer(p, '<f4').astype(float)
 
@@ -113,13 +113,13 @@ for i, l in enumerate(LINES):
     if i in ESE:
         q, _ = sf.read(f'{TAKES}/{ESE[i]}/{i:02d}.wav'); y = ese_final(y, q); b = min(len(y), librosa.effects.trim(y, top_db=38)[1][1] + 900)
     x = y[a:b].copy(); f = 200; x[:f] *= np.linspace(0, 1, f); x[-f:] *= np.linspace(1, 0, f)
-    x = stretch(x)
+    v_ = VIVAS.get(i, RATE); x = stretch(x, v_)
     act = np.abs(x) > 0.02; x = x * NIVEL / np.sqrt(np.mean(x[act] ** 2))          # volumen parejo entre frases, sin saturar
     if i in COLA:                                                       # final de frase que Kokoro deja caer: sube poco a poco
         k = min(len(x), int(.34 * SR)); x[-k:] *= 10 ** (COLA[i] * np.clip(np.arange(k) / (.16 * SR), 0, 1) / 20)
-    ws = [[w, round(T + max(0, s - a / SR) / RATE, 3)] for w, s in zip(l.split(), m['starts'])]
+    ws = [[w, round(T + max(0, s - a / SR) / v_, 3)] for w, s in zip(l.split(), m['starts'])]
     t0 = T; add(x, len(x) * n0 // (b - a)); info.append(dict(i=i, text=l, t0=round(t0, 3), t1=round(T, 3), words=ws))
 v = pista[:int(np.ceil((T + .05) * SR))]
-sf.write(os.path.join(OUT, 'narracion_v0.2.wav' if TONO == 1 else 'narracion_tono.wav'), librosa.resample(v, orig_sr=SR, target_sr=48000), 48000, subtype='PCM_16')
-if TONO == 1: json.dump(info, open(os.path.join(HERE, 'tiempos.json'), 'w'), ensure_ascii=False, indent=1)
+sf.write(os.path.join(OUT, 'narracion_tono_original.wav' if TONO == 1 else 'narracion_v0.2.wav'), librosa.resample(v, orig_sr=SR, target_sr=48000), 48000, subtype='PCM_16')
+if TONO != 1: json.dump(info, open(os.path.join(HERE, 'tiempos.json'), 'w'), ensure_ascii=False, indent=1)
 for x in info: print(x['i'], x['t0'], x['t1'], x['text'][:45])

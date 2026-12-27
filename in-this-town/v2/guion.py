@@ -1,4 +1,4 @@
-"""Guion definitivo v0.2 (literal, no modificar). Cada linea es una frase de narracion.
+"""Guion definitivo v0.2 (literal, no modificar), con el final aprobado el 27/12/2026: el alcalde pide una prueba gratuita. Cada linea es una frase de narracion.
 'huss' marca las tres exhalaciones."""
 LINES = [
     "En esta ciudad, todo funciona con suscripción.",
@@ -21,9 +21,10 @@ LINES = [
     "Han pasado nueve años desde entonces.",
     "Kevin sigue teniendo 24.",
     "Ayer, el alcalde vino a nuestra casa.",
-    "No llevaba uniforme ni estaba acompañado por sus secretarios.",
+    "No llevaba uniforme.",
     "Quería hablar con Kevin en privado.",
     "Su esposa cumple 50 el próximo lunes.",
+    "Preguntó si todavía quedaba alguna prueba gratuita.",
     "huss",
 ]
 # texto hablado: numeros en palabras para que el TTS no dude (el subtitulo muestra el guion literal)

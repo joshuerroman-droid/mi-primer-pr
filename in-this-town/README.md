@@ -2,7 +2,7 @@
 
 Historia completa en vertical (9:16) con personajes R6 de estilo Roblox clásico, animada por código en Blender 5.0.1 con Eevee.
 
-* **v0.2 (esta versión):** historia completa de 60 s, 30 planos en 6 escenarios, versión preliminar de 720×1280 a 30 cuadros por segundo. Todo está en `entregables/v0.2/`. El render definitivo a 1080×1920 espera la aprobación de la composición.
+* **v0.2 (esta versión):** historia completa de 60 s, 31 planos en 6 escenarios, versión preliminar de 720×1280 a 30 cuadros por segundo. Todo está en `entregables/v0.2/`. El render definitivo a 1080×1920 espera la aprobación de la composición.
 * **v0.1:** prueba técnica de 11,9 s ya aprobada. Su documentación está al final.
 
 ## Qué hay en `entregables/v0.2/`
@@ -10,11 +10,10 @@ Historia completa en vertical (9:16) con personajes R6 de estilo Roblox clásico
 | Archivo | Contenido |
 |---|---|
 | `in_this_town_v0.2_preliminar_720x1280.mp4` | Video completo con audio y subtítulos |
-| `narracion_v0.2.wav` | Narración sola, 48 kHz, 58,5 s |
+| `narracion_v0.2.wav` | Narración sola, 48 kHz, 58,8 s |
 | `subtitulos_v0.2.srt` | Subtítulos con los mismos cortes que se ven en pantalla |
 | `mezcla_v0.2.wav` y `audio/*.flac` | Mezcla final y pistas separadas: voz, música, ambiente y efectos |
 | `hoja_de_planos.jpg` | Un cuadro de cada plano, en orden |
-| `prueba_audio_estilo_in_this_town.mp4` | Prueba de audio, pendiente de aprobar: voz más aguda, HUSS con voz y pocos efectos claros. Se genera con `narracion.py --tono 1.3` y `mezcla.py --estilo` |
 | `comparacion_motores.jpg` | El mismo cuadro en los motores que se probaron |
 
 El proyecto editable y las instrucciones para renderizar en una PC con RTX 3050 están en [`proyecto/LEEME.md`](proyecto/LEEME.md).
@@ -49,13 +48,15 @@ El proyecto editable y las instrucciones para renderizar en una PC con RTX 3050 
 | N1 | 0:42.7 | Sala | Han pasado nueve años desde entonces. | Nueve años en dos segundos: cambian calendario, luz y narrador. Kevin no se mueve y la pared se llena de fotos iguales. |
 | N2 | 0:44.9 | Sala | Kevin sigue teniendo 24. | Kevin bajo sus nueve fotos, todas con «24». |
 | O1 | 0:47.0 | Ciudad | Ayer, el alcalde vino a nuestra casa. | El alcalde llega caminando a la puerta, de espaldas. |
-| O2 | 0:49.2 | Ciudad | No llevaba uniforme ni estaba acompañado por sus secretarios. | La cámara sube desde las bermudas y el polo hasta su cara de siempre. Mira a los lados. |
-| P1 | 0:52.4 | Sala | Quería hablar con Kevin en privado. | Los tres en el sofá. El narrador quedó en medio. |
-| P2 | 0:54.4 | Sala | Su esposa cumple 50 el próximo lunes. | El alcalde se inclina para hablar en voz baja. |
-| P3 | 0:57.3 | Sala | Huss, huss, huss. | HUSS final visto de costado: Kevin teclea, las tres caras siguen impasibles y el narrador termina mirando a cámara. |
-| FIN | 0:59.1 | Tarjeta | | Identificación de marca, sin texto de venta. |
+| O2 | 0:49.1 | Ciudad | No llevaba uniforme. | La cámara sube desde las bermudas y el polo hasta su cara de siempre. |
+| P1 | 0:50.4 | Sala | Quería hablar con Kevin en privado. | Los tres en el sofá. El narrador quedó en medio. En la pared cuelga el cartel con el que el alcalde prohibió las pruebas gratuitas. |
+| P2 | 0:52.2 | Sala | Su esposa cumple 50 el próximo lunes. | El alcalde se inclina para hablar en voz baja. |
+| Q1 | 0:54.8 | Sala | Preguntó si todavía quedaba | El alcalde pregunta justo debajo de su propio cartel. La música se corta. |
+| Q2 | 0:56.3 | Sala | alguna prueba gratuita. | Kevin lo mira y luego baja la vista al teclado. |
+| R1 | 0:57.6 | Sala | Huss, huss, huss. | HUSS final visto de costado: Kevin teclea, las tres caras siguen impasibles y el narrador termina mirando a cámara. |
+| FIN | 0:59.2 | Tarjeta | | Identificación de marca, sin texto de venta. |
 
-El guion está literal en `v2/guion.py` y no se modificó. Los textos que se ven en carteles y pantallas son parte del decorado.
+El guion está literal en `v2/guion.py`. El cliente aprobó un único cambio: en el final, el alcalde pregunta por una prueba gratuita y ya no se menciona a sus secretarios. Los textos que se ven en carteles y pantallas son parte del decorado.
 
 ## Cómo está armado
 
@@ -63,9 +64,9 @@ El guion está literal en `v2/guion.py` y no se modificó. Los textos que se ven
 v2/
   guion.py              guion literal, una frase por línea
   narracion_tomas.py    genera tomas por frase con Kokoro-82M
-  narracion.py          elige tomas, acelera sin cambiar el tono, hace los HUSS y saca el tiempo de cada palabra
+  narracion.py          elige tomas, acelera, sube el tono 1,3 veces, hace los HUSS y saca el tiempo de cada palabra
   tiempos.json          tiempo de cada palabra y de cada HUSS: de aquí salen cortes, gestos, efectos y subtítulos
-  escaleta.py           los 30 planos y sus cortes
+  escaleta.py           los 31 planos y sus cortes
   motor.py              motor de planos: poses, caras, cámaras, luces, render y exportación a .blend
   escenas.py            escenarios y actuación de cada plano
   graficos.py           carteles, pantallas y credenciales
@@ -90,14 +91,14 @@ La narración ya está generada en `assets/narracion_v2/`. Para rehacerla hacen 
 
 ## Render: qué se midió
 
-**Versión preliminar (720×1280, 30 cuadros por segundo), medida de verdad** en una máquina de 4 núcleos sin tarjeta gráfica: 1772 cuadros en 2 h 55 min con dos procesos a la vez, unos 5,9 s de reloj por cuadro.
+**Versión preliminar (720×1280, 30 cuadros por segundo), medida de verdad** en una máquina de 4 núcleos sin tarjeta gráfica: 1772 cuadros en 2 h 55 min con dos procesos a la vez, unos 5,9 s de reloj por cuadro. El final nuevo (planos O2 a R1) se renderizó aparte.
 
 * Todos los cuadros se renderizan, con una pose nueva en cada uno.
 * Las sombras usan tres muestras por luz, el filtro de píxel mide 1,0 y OpenImageDenoise limpia el grano. Con el filtro normal de 1,5 el grano no se podía limpiar.
 
 **Motores**, el mismo cuadro a 540×960, medidos con los ajustes de la primera preliminar (imagen en `entregables/v0.2/comparacion_motores.jpg`):
 
-| Motor | Sala, plano P3 | Ciudad, plano C1 | Resultado |
+| Motor | Sala, plano final | Ciudad, plano C1 | Resultado |
 |---|---|---|---|
 | Eevee, ajustes de la v0.1 | 25,6 s | 28,9 s | Referencia |
 | **Eevee, ajustes de la v0.2** | **5,8 s** | **7,6 s** | Casi igual, con un poco de grano en las sombras. Es el que se usó |
@@ -106,7 +107,7 @@ La narración ya está generada en `assets/narracion_v2/`. Para rehacerla hacen 
 
 **Definitivo (1080×1920)**. Solo se renderizaron cuadros sueltos para medir, a 16 muestras y en la misma máquina sin tarjeta. Sala: 32 y 38 s por cuadro. Municipalidad: 41 y 44 s. Ciudad: 37 y 47 s.
 
-| Dónde | Tiempo del render completo (1772 cuadros) |
+| Dónde | Tiempo del render completo (1777 cuadros) |
 |---|---|
 | Esta máquina sin tarjeta, 16 muestras | Unas 20 horas, calculado con un promedio de 40 s por cuadro |
 | PC con RTX 3050, 32 muestras | Entre 30 minutos y 2 horas (1 a 4 s por cuadro). **Es una estimación sin medir:** no se encontró ningún dato publicado de Eevee con esa tarjeta. `proyecto/1_medir.bat` da la cifra real de esa PC |
@@ -130,6 +131,7 @@ No se usaron personajes, ropa, escenarios, audio ni música de los creadores de 
 
 * **Voz sin escuchar:** la narración se revisó con medidas (transcripción, volumen, picos, sincronía), pero nadie la ha escuchado durante la producción. Whisper reconoce 153 de 154 palabras del guion en el audio del MP4, sin contar los HUSS. La que duda es «premium», que en la narración sola sí reconoce. Naturalidad y acento necesitan un oído humano.
 * **Voz sin saturar:** la primera preliminar aplicaba una curva de saturación, un compresor fuerte, un realce muy rápido y dos limitadores. Ahora solo lleva ecualización leve, una compresión suave y lenta, y un limitador que actúa muy pocas veces.
+* **Estilo de voz y HUSS:** la voz sube de tono 1,3 veces, como en los videos del género, donde aceleran el clip sin conservar el tono. El HUSS es una sílaba corta con voz, hecha con la misma voz del narrador. `narracion.py --tono 1` y `mezcla.py --anterior` rehacen la versión de antes.
 * **Motor de voz:** la referencia pedía ElevenLabs v3 con la voz Chris. La cuenta conectada casi no tenía caracteres disponibles y el plan gratuito no incluye licencia comercial, así que se usó Kokoro-82M, que es la segunda opción del encargo. No se usó Higgsfield en la v0.2.
 * **Movimiento:** 30 cuadros por segundo con una pose nueva en cada uno. La primera preliminar tenía 24 cuadros y solo 12 poses por segundo, por eso se veía trabada.
 * **Labios:** aleteo de bocas, no sincronía por fonemas. Es parte del estilo.
