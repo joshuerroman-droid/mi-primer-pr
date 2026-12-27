@@ -47,18 +47,28 @@ def huss(y):
     env = np.minimum(t / 0.10, 1) * np.clip((1 - t) / 0.45, 0, 1) ** 0.8     # ataque rapido, salida de aire
     b *= env; return b / np.abs(b).max()
 
-def huss_voz(y, k):
-    """«huss» como silaba con voz: ataque con aire, tono que sube y cae en 0.14 s, y una «s» corta. k: 0, 1 o 2"""
+def huss_voz(k):
+    """«huss» como en los videos del genero: golpe de voz de unos 0.09 s con la boca abierta (vocal cercana a la «a»), tono que sube y cae,
+    y una «s» de 0.18 s. Sale de la silaba «hʌs» dicha por el mismo narrador (tomas/huss/huss.wav, fonemas hˈʌs. a 1.2). k: 0, 1 o 2"""
     import pyworld as pw
-    y = librosa.effects.trim(y, top_db=32)[0].astype(float); f, t = pw.harvest(y, SR, frame_period=5); e, a = pw.cheaptrick(y, f, t, SR), pw.d4c(y, f, t, SR)
-    fr = np.linspace(0, SR / 2, e.shape[1]); ag = e[:, fr > 4000].sum(1) / e.sum(1); pw_ = e.sum(1); on = np.where((f > 0) & (ag < .1))[0]; ini, fin = on[0], on[-1]; nv, ns = 28, 26     # cuadros de 5 ms: vocal y «s»
-    si = np.where((ag > .5) & (np.arange(len(f)) > ini + (fin - ini) / 2))[0]; si = si[pw_[si] > pw_[si].max() * .15]
-    iv = np.linspace(ini, ini + (fin - ini) * .72, nv).astype(int); js = np.linspace(si[0], si[-1], ns).astype(int); j0 = np.linspace(0, max(ini - 1, 1), 7).astype(int); ix = np.r_[j0, iv, js]
-    u = np.linspace(0, 1, nv); c = np.interp(u, [0, .32, .5, 1], [.72, 1, .97, .48]) * (395, 385, 370)[k]
-    f2 = np.r_[np.zeros(7), c, np.zeros(ns)]; e2, a2 = e[ix].copy(), a[ix].copy(); n = e2.shape[1]; q = np.arange(n) / TONO
-    e2 = np.array([np.interp(q, np.arange(n), r) for r in e2]); a2 = np.array([np.interp(q, np.arange(n), r) for r in a2]); a2[7:7 + nv] = np.clip(a2[7:7 + nv] * .85 + .12, 0, 1)
-    b = pw.synthesize(f2, e2, a2, SR, 5.0); s = int((7 + nv) * .005 * SR); v, z = b[:s], b[s:]
-    z = z * .22 * np.abs(v).max() / (np.abs(z).max() + 1e-9) * np.clip(np.linspace(1, 0, len(z)) * 2.2, 0, 1); b = np.r_[v, z]; g = int(.004 * SR); b[:g] *= np.linspace(0, 1, g); return b / np.abs(b).max()
+    y, _ = sf.read(f'{TAKES}/huss/huss.wav'); y = librosa.effects.trim(y, top_db=45)[0].astype(float)
+    f, t = pw.harvest(y, SR, frame_period=5); e, a = pw.cheaptrick(y, f, t, SR), pw.d4c(y, f, t, SR); fr = np.linspace(0, SR / 2, e.shape[1])
+    en = e.sum(1); ag = e[:, fr > 4000].sum(1) / en; on = np.where((f > 0) & (ag < .15) & (en > en.max() * .05))[0]; ini, fin = on[0], on[-1]
+    si = np.where((ag > .5) & (np.arange(len(f)) > (ini + fin) / 2))[0]; si = si[en[si] > en[si].max() * .15]; nh, nv, ns = 6, 18, (36, 36, 44)[k]     # cuadros de 5 ms: aire, vocal y «s»
+    ix = np.r_[np.linspace(max(0, ini - 8), ini, nh), np.linspace(ini + (fin - ini) * .12, ini + (fin - ini) * .7, nv), np.linspace(si[0], si[-1], ns)].astype(int)
+    c = np.interp(np.linspace(0, 1, nv), [0, .3, .5, 1], [.84, 1, .95, .55]) * (415, 405, 392)[k]; f2 = np.r_[np.zeros(nh), c, np.zeros(ns)]
+    # boca mas abierta: el primer formante pasa de 530 a 880 Hz, el segundo de 1320 a 1720 y el tercero de 2580 a 3150
+    w = np.interp(fr, [0, 250, 880, 1720, 3150, 6000, 12000], [0, 180, 530, 1320, 2580, 5000, 12000]); q = np.arange(len(fr)); W = np.interp(w, fr, q)
+    e2, a2 = e[ix].copy(), a[ix].copy(); m = nh + nv
+    for i in range(m): e2[i], a2[i] = np.exp(np.interp(W, q, np.log(e2[i] + 1e-16))), np.interp(W, q, a2[i])
+    a2[nh:m] = np.clip(a2[nh:m] * .9 + .06, 0, 1)
+    cen, meta = [200, 580, 1050, 1750, 3000, 6000], np.array([-11, -8, -5, -5, -10, -17.])        # voz con esfuerzo: reparto de energia por bandas de una voz fuerte
+    med = e2[nh:m].mean(0); lim = [80, 400, 800, 1300, 2200, 4000, 9000]; act = np.array([10 * np.log10(med[(fr >= u) & (fr < v)].sum() / med.sum()) for u, v in zip(lim, lim[1:])])
+    e2[:m] *= 10 ** (np.interp(fr, cen, np.clip(meta - act, -14, 24)) / 10); env = np.r_[np.linspace(.02, .12, nh), np.interp(np.linspace(0, 1, nv), [0, .2, .5, .8, 1], [.6, 1, .6, .12, .01])]; e2[:m] *= (env / (e2[:m].sum(1) + 1e-16) * e2[:m].sum(1).max())[:, None]
+    b = pw.synthesize(f2, e2, a2, SR, 5.0); c = int(m * .005 * SR); v, z = b[:c], b[c:]; r = lambda x: np.sqrt(np.mean(x ** 2)) + 1e-9
+    z *= r(v) * 10 ** (-13 / 20) / r(z) * np.interp(np.linspace(0, 1, len(z)), [0, .12, .6, 1], [.3, 1, 1, 0]); o = int(.022 * SR); b = np.r_[v, np.zeros(len(z) - o)]; b[c - o:] += z       # la «s» entra mientras la vocal se apaga
+    g = int(.006 * SR); b[:g] *= np.linspace(0, 1, g)
+    return b / np.sqrt(np.mean(v ** 2)) * .16
 
 def stretch(x):
     p = subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af',
@@ -92,7 +102,7 @@ for i, l in enumerate(LINES):
     if l == 'huss':
         t0, hits = T, []
         for k, (amp, gap) in enumerate([(0.86, 0.13), (0.93, 0.13), (1.0, 0.0)]):
-            h = huss(y * 1.0) if TONO == 1 else np.resize(np.r_[huss_voz(y, k), np.zeros(6000)], int(.25 * SR)) * 1.42; hits.append(round(T + 0.03, 3)); add(h * 0.34 * amp * NIVEL / .115); add(np.zeros(int(gap * SR)))
+            h = huss(y * 1.0) if TONO == 1 else huss_voz(k) / (.34 * NIVEL / .115); hits.append(round(T + 0.03, 3)); add(h * 0.34 * amp * NIVEL / .115, int(.25 * SR)); add(np.zeros(int(gap * SR)))
         info.append(dict(i=i, text='huss', t0=round(t0, 3), t1=round(T, 3), hits=hits,
                          words=[[w, h] for w, h in zip(('Huss,', 'huss,', 'huss.'), hits)]))
         continue
