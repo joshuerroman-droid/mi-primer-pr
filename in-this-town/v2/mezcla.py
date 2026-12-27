@@ -1,5 +1,7 @@
 """Mezcla de la v0.2: narracion + musica original + ambiente y efectos discretos, todo generado por codigo.
 Uso: python mezcla.py   ->  out/v2/audio/{voz,musica,ambiente,efectos,mezcla}.wav
+     python mezcla.py --estilo   ->  out/v2/audio_estilo/: variante con la receta medida en los videos de referencia (voz de
+     narracion_tono.wav, musica constante unos 16 dB bajo la voz y pocos efectos, pero claros)
 La musica es una composicion propia de 24 compases a 96 BPM (cuerda pulsada, bajo, marimba y escobillas suaves). Se calla en el
 remate ("Su esposa cumple 50...") para que el chiste caiga en silencio y solo vuelve en la tarjeta final."""
 import os, subprocess, sys
@@ -7,7 +9,7 @@ import numpy as np, soundfile as sf
 from scipy.signal import lfilter, butter, sosfilt, fftconvolve
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); sys.path.insert(0, HERE)
 import escaleta as E
-SR = 48000; N = int(E.TOTAL * SR); OUT = os.path.join(ROOT, 'out', 'v2', 'audio'); rng = np.random.default_rng(24)
+SR = 48000; N = int(E.TOTAL * SR); ESTILO = '--estilo' in sys.argv; OUT = os.path.join(ROOT, 'out', 'v2', 'audio_estilo' if ESTILO else 'audio'); rng = np.random.default_rng(24)
 P = E.PLANOS
 db = lambda x: 10 ** (x / 20)
 hz = lambda m: 440 * 2 ** ((m - 69) / 12)
@@ -102,6 +104,27 @@ def efectos():
     for j in range(9): pon(x, t('N1', j * st), hoja(), db(-25), -.3 + .07 * j)
     return x
 
+def soplo(dur=.32):
+    """paso de aire para un cambio de escena"""
+    n = int(dur * SR); u = np.linspace(0, 1, n); r = rng.standard_normal(n); z = bp(r, 500, 2500) * (1 - u) + bp(r, 1500, 8000) * u; z *= np.sin(np.pi * u) ** 1.6; return z / np.abs(z).max()
+def freno():
+    """el disco que se frena: la musica se corta de golpe"""
+    n = int(.34 * SR); u = np.linspace(0, 1, n); f = 260 + 1500 * np.sin(np.pi * u) ** 2 * (1 - .4 * u); r = np.convolve(rng.standard_normal(n), np.ones(6) / 6, 'same')
+    z = (np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * .3 + r) * np.sin(np.pi * u) ** .6; z = bp(z, 400, 5200); return z / np.abs(z).max()
+def grillo():
+    n = int(.42 * SR); t = np.arange(n) / SR; z = np.sin(2 * np.pi * 4300 * t) * np.clip(np.sin(2 * np.pi * 28 * t), 0, 1) ** 2 * np.sin(np.pi * t / t[-1]); return z / np.abs(z).max()
+
+def silencios():
+    """tramos sin musica en la variante de estilo: desde la prohibicion hasta que Kevin activa la renovacion, y mientras nadie recuerda la contrasena"""
+    return [(E.pal(12, 'prohibió') - .10, P['K1']['t']), (E.fin(14), P['N1']['t'])]
+def efectos_estilo(x):
+    for p in ('H1', 'C1', 'O1'): pon(x, P[p]['t'] - .20, soplo(), db(-23))                       # entra y sale el recuerdo; salto al presente
+    pon(x, silencios()[0][0] - .22, freno(), db(-21))
+    for k in (0, .5): pon(x, P['M1']['t'] + .02 + k, grillo(), db(-27), .3)
+    for i in (2, 10, 16, 23):
+        for h in E.HITS[i]: pon(x, h - .012, tecla(True), db(-15))                                # la tecla es nuestro rebote de balon
+    return x
+
 def ambiente():
     """fondo por escenario, con entradas y salidas cortas en cada corte"""
     r = lambda lo, hi: np.stack([bp(rng.standard_normal(N), lo, hi) for _ in (0, 1)], 1); norm = lambda y: y / np.sqrt((y ** 2).mean())
@@ -130,22 +153,24 @@ def acerca(v):
 
 def voz():
     """narracion limpia -> ecualizacion leve y una compresion suave y lenta. Sin saturacion ni limitador: la voz conserva sus picos"""
-    src = os.path.join(ROOT, 'assets/narracion_v2/narracion_v0.2.wav'); dst = os.path.join(OUT, 'voz.wav')
+    src = os.path.join(ROOT, 'assets/narracion_v2', 'narracion_tono.wav' if ESTILO else 'narracion_v0.2.wav'); dst = os.path.join(OUT, 'voz.wav')
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', src, '-af', 'aformat=sample_fmts=fltp,highpass=f=80,equalizer=f=260:t=q:w=1.0:g=-1,highshelf=f=6500:g=-1.5,'
                     'acompressor=threshold=-20dB:ratio=1.35:attack=25:release=300:knee=6dB:detection=rms', '-ar', str(SR), '-ac', '1', '-c:a', 'pcm_f32le', dst], check=True)
-    v, _ = sf.read(dst); y = np.zeros(N); y[:min(N, len(v))] = v[:N]; y = acerca(y); y *= .62 / np.abs(y).max(); sf.write(dst, y.astype('f4'), SR, subtype='FLOAT'); return y
+    v, _ = sf.read(dst); y = np.zeros(N); y[:min(N, len(v))] = v[:N]; y = acerca(y); y *= (.72 if ESTILO else .62) / np.abs(y).max(); sf.write(dst, y.astype('f4'), SR, subtype='FLOAT'); return y
 
 def main():
     os.makedirs(OUT, exist_ok=True); v = voz(); m, fx, am = musica(), efectos(), ambiente()
     # la musica baja cuando hay voz y respira en las pausas
     act = np.convolve(np.abs(v), np.ones(960) / 960, 'same') > .012; k = int(.16 * SR); hab = np.convolve(np.convolve(act, np.ones(k) / k, 'same') > .05, np.ones(k) / k, 'same')
     g = db(-17) * (1 - hab) + db(-22) * hab
+    if ESTILO: g = np.full(N, db(-22)); fx = efectos_estilo(fx)
     for i in (2, 10, 16): 
         for h in E.HITS[i]: a, z = int((h - .06) * SR), int((h + .22) * SR); g[a:z] *= .6
     for i, l in enumerate(E.L):                                         # la musica cede en la ultima silaba de cada frase, la mas facil de tapar
         if l['text'] != 'huss': a, z = int((l['t1'] - .40) * SR), int((l['t1'] + .05) * SR); g[a:z] *= .5
     g = np.convolve(g, np.ones(2400) / 2400, 'same'); g[int(P['FIN']['t'] * SR):] = db(-11)
     mm = m * g[:, None]; mix = v[:, None] * [1, 1] * .92 + mm + fx + am
+    for a, z in silencios() if ESTILO else (): mm[int(a * SR):int(z * SR)] = 0; mix = v[:, None] * [1, 1] * .92 + mm + fx + am
     for n, x in (('musica', mm), ('efectos', fx), ('ambiente', am)): sf.write(os.path.join(OUT, n + '.wav'), x.astype('f4'), SR, subtype='FLOAT')
     sf.write(os.path.join(OUT, 'pre.wav'), mix.astype('f4'), SR, subtype='FLOAT')
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', os.path.join(OUT, 'pre.wav'), '-af', 'volume=4.2dB,alimiter=limit=0.86:attack=5:release=120:level=disabled:latency=1', '-ar', str(SR), '-c:a', 'pcm_s16le', os.path.join(OUT, 'mezcla.wav')], check=True)

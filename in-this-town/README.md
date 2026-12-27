@@ -14,6 +14,7 @@ Historia completa en vertical (9:16) con personajes R6 de estilo Roblox clásico
 | `subtitulos_v0.2.srt` | Subtítulos con los mismos cortes que se ven en pantalla |
 | `mezcla_v0.2.wav` y `audio/*.flac` | Mezcla final y pistas separadas: voz, música, ambiente y efectos |
 | `hoja_de_planos.jpg` | Un cuadro de cada plano, en orden |
+| `prueba_audio_estilo_in_this_town.mp4` | Prueba de audio, pendiente de aprobar: voz más aguda, HUSS con voz y pocos efectos claros. Se genera con `narracion.py --tono 1.3` y `mezcla.py --estilo` |
 | `comparacion_motores.jpg` | El mismo cuadro en los motores que se probaron |
 
 El proyecto editable y las instrucciones para renderizar en una PC con RTX 3050 están en [`proyecto/LEEME.md`](proyecto/LEEME.md).
