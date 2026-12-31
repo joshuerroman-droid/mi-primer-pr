@@ -12,7 +12,7 @@ Historia completa en vertical (9:16) con personajes R6 de estilo Roblox clásico
 | `in_this_town_v0.2_preliminar_720x1280.mp4` | Video completo con audio y subtítulos |
 | `narracion_v0.2.wav` | Narración sola, 48 kHz, 58,8 s |
 | `subtitulos_v0.2.srt` | Subtítulos con los mismos cortes que se ven en pantalla |
-| `mezcla_v0.2.wav` y `audio/*.flac` | Mezcla final y pistas separadas: voz, música, ambiente y efectos |
+| `mezcla_v0.2.wav` y `audio/*.flac` | Mezcla final y pistas separadas: voz, huss, música, ambiente y efectos |
 | `hoja_de_planos.jpg` | Un cuadro de cada plano, en orden |
 | `comparacion_motores.jpg` | El mismo cuadro en los motores que se probaron |
 
@@ -54,7 +54,7 @@ El proyecto editable y las instrucciones para renderizar en una PC con RTX 3050 
 | Q1 | 0:54.8 | Sala | Preguntó si todavía quedaba | El alcalde pregunta justo debajo de su propio cartel. La música se corta. |
 | Q2 | 0:56.3 | Sala | alguna prueba gratuita. | Kevin lo mira y luego baja la vista al teclado. |
 | R1 | 0:57.6 | Sala | Huss, huss, huss. | HUSS final visto de costado: Kevin teclea, las tres caras siguen impasibles y el narrador termina mirando a cámara. |
-| FIN | 0:59.2 | Tarjeta | | Identificación de marca, sin texto de venta. |
+| FIN | 0:59.0 | Tarjeta | | Identificación de marca, sin texto de venta. |
 
 El guion está literal en `v2/guion.py`. El cliente aprobó un único cambio: en el final, el alcalde pregunta por una prueba gratuita y ya no se menciona a sus secretarios. Los textos que se ven en carteles y pantallas son parte del decorado.
 
@@ -64,7 +64,7 @@ El guion está literal en `v2/guion.py`. El cliente aprobó un único cambio: en
 v2/
   guion.py              guion literal, una frase por línea
   narracion_tomas.py    genera tomas por frase con Kokoro-82M
-  narracion.py          elige tomas, acelera, sube el tono 1,3 veces, hace los HUSS y saca el tiempo de cada palabra
+  narracion.py          elige tomas, acelera, sube el tono 1,3 veces, coloca los HUSS y saca el tiempo de cada palabra
   tiempos.json          tiempo de cada palabra y de cada HUSS: de aquí salen cortes, gestos, efectos y subtítulos
   escaleta.py           los 31 planos y sus cortes
   motor.py              motor de planos: poses, caras, cámaras, luces, render y exportación a .blend
@@ -107,7 +107,7 @@ La narración ya está generada en `assets/narracion_v2/`. Para rehacerla hacen 
 
 **Definitivo (1080×1920)**. Solo se renderizaron cuadros sueltos para medir, a 16 muestras y en la misma máquina sin tarjeta. Sala: 32 y 38 s por cuadro. Municipalidad: 41 y 44 s. Ciudad: 37 y 47 s.
 
-| Dónde | Tiempo del render completo (1777 cuadros) |
+| Dónde | Tiempo del render completo (1770 cuadros) |
 |---|---|
 | Esta máquina sin tarjeta, 16 muestras | Unas 20 horas, calculado con un promedio de 40 s por cuadro |
 | PC con RTX 3050, 32 muestras | Entre 30 minutos y 2 horas (1 a 4 s por cuadro). **Es una estimación sin medir:** no se encontró ningún dato publicado de Eevee con esa tarjeta. `proyecto/1_medir.bat` da la cifra real de esa PC |
@@ -123,15 +123,16 @@ La narración ya está generada en `assets/narracion_v2/`. Para rehacerla hacen 
 | Tipografía Inter | Rasmus Andersson (`assets/fuentes/`) | SIL Open Font License 1.1 | Subtítulos, carteles y pantallas |
 | Tipografía Unbounded | The Unbounded Project Authors (`assets/marca/`) | SIL Open Font License 1.1 | Nombre vaGOD |
 | Ropa, pelo de Kevin y del alcalde, gorro, guirnalda, carteles, pantallas, foto de Kevin, cielo | Hechos por código en este proyecto | Propios | |
-| Música, ambiente y efectos | Compuestos y sintetizados por código en `v2/mezcla.py` | Propios | |
+| Efecto «HUSS HUSS HUSS» | MP3 entregado por el cliente, del video youtu.be/nsVwZdUKEvQ (canal YTSFX). Es el mismo sonido del clip de @larpniverse | Sin licencia conocida. Conviene pedir permiso antes de una campaña pagada | Los cuatro HUSS |
+| Música, ambiente y demás efectos | Compuestos y sintetizados por código en `v2/mezcla.py` | Propios | |
 
-No se usaron personajes, ropa, escenarios, audio ni música de los creadores de referencia.
+No se usaron personajes, ropa, escenarios ni música de los creadores de referencia. El único audio ajeno es el efecto HUSS, a pedido del cliente.
 
 ## Lo que hay que saber antes de aprobar
 
 * **Voz sin escuchar:** la narración se revisó con medidas (transcripción, volumen, picos, sincronía), pero nadie la ha escuchado durante la producción. Whisper reconoce las 155 palabras del guion en el audio del MP4, sin contar los HUSS. Naturalidad y acento necesitan un oído humano.
 * **Voz sin saturar:** la primera preliminar aplicaba una curva de saturación, un compresor fuerte, un realce muy rápido y dos limitadores. Ahora solo lleva ecualización leve, una compresión suave y lenta, y un limitador que actúa muy pocas veces.
-* **Estilo de voz y HUSS:** la voz sube de tono 1,3 veces, como en los videos del género, donde aceleran el clip sin conservar el tono. El HUSS es una sílaba corta con voz, hecha con la misma voz del narrador. `narracion.py --tono 1` y `mezcla.py --anterior` rehacen la versión de antes.
+* **Estilo de voz y HUSS:** la voz sube de tono 1,3 veces, como en los videos del género, donde aceleran el clip sin conservar el tono. El HUSS es el efecto original que entregó el cliente (`assets/huss/`). `narracion.py --tono 1` y `mezcla.py --anterior` rehacen la versión de antes.
 * **Motor de voz:** la referencia pedía ElevenLabs v3 con la voz Chris. La cuenta conectada casi no tenía caracteres disponibles y el plan gratuito no incluye licencia comercial, así que se usó Kokoro-82M, que es la segunda opción del encargo. No se usó Higgsfield en la v0.2.
 * **Movimiento:** 30 cuadros por segundo con una pose nueva en cada uno. La primera preliminar tenía 24 cuadros y solo 12 poses por segundo, por eso se veía trabada.
 * **Labios:** aleteo de bocas, no sincronía por fonemas. Es parte del estilo.

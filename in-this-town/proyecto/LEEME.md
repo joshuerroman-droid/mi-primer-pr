@@ -9,7 +9,7 @@ Seis proyectos de Blender, uno por escenario. Cada plano tiene su propia cámara
 | `hospital.blend` | H1 (145 a 200), H2 (201 a 243) | Recuerdo del nacimiento |
 | `muni.blend` | E1 (444 a 506), E2 (507 a 552), F1 (553 a 612), F2 (613 a 660), G1 (661 a 738), G2 (739 a 777), I1 (778 a 857), J1 (858 a 915), J2 (916 a 960) | Pasillo, sala de espera, despacho y computadora pública |
 | `concejo.blend` | L1 (1068 a 1130), L2 (1131 a 1188), M1 (1189 a 1241), M2 (1242 a 1279) | Sesión extraordinaria |
-| `sala.blend` | K1 (961 a 1025), K2 (1026 a 1067), N1 (1280 a 1346), N2 (1347 a 1409), P1 (1511 a 1566), P2 (1567 a 1643), Q1 (1644 a 1688), Q2 (1689 a 1727), R1 (1728 a 1776) | Sala de la casa, los nueve años y el final |
+| `sala.blend` | K1 (961 a 1025), K2 (1026 a 1067), N1 (1280 a 1346), N2 (1347 a 1409), P1 (1511 a 1566), P2 (1567 a 1643), Q1 (1644 a 1688), Q2 (1689 a 1727), R1 (1728 a 1769) | Sala de la casa, los nueve años y el final |
 
 ## Antes de empezar
 
@@ -22,7 +22,7 @@ Seis proyectos de Blender, uno por escenario. Cada plano tiene su propia cámara
 | Paso | Doble clic en | Qué hace |
 |---|---|---|
 | 1 | `1_medir.bat` | Renderiza un cuadro de cada plano a 1080×1920 y te dice cuánto tardará el video completo en tu PC. También escribe el nombre de la tarjeta que está usando. |
-| 2 | `2_renderizar.bat` | Renderiza los 1777 cuadros en `out/v2/final`. Si se corta, ábrelo de nuevo y sigue donde quedó. |
+| 2 | `2_renderizar.bat` | Renderiza los 1770 cuadros en `out/v2/final`. Si se corta, ábrelo de nuevo y sigue donde quedó. |
 | 3 | `3_montar.bat` | Agrega zoom de golpe, subtítulos, color, audio y tarjeta final. Deja `out/v2/in_this_town_v0.2_1080x1920.mp4`. |
 
 Si el paso 1 dice que la tarjeta es Intel o AMD y no «NVIDIA GeForce RTX 3050», ve a Configuración de Windows, Sistema, Pantalla, Gráficos, agrega `blender.exe` y elige «Alto rendimiento». Si Blender está en otra carpeta, corrige la ruta en `configuracion.bat`.

@@ -122,7 +122,7 @@ def efectos_estilo(x):
     pon(x, silencios()[0][0] - .22, freno(), db(-21))
     for k in (0, .5): pon(x, P['M1']['t'] + .02 + k, grillo(), db(-27), .3)
     for i in E.HITS:
-        for h in E.HITS[i]: pon(x, h - .012, tecla(True), db(-15))                                # la tecla es nuestro rebote de balon
+        for h in E.HITS[i]: pon(x, h - .012, tecla(True), db(-21))                                # la tecla, por debajo del huss original
     return x
 
 def ambiente():
@@ -156,10 +156,19 @@ def voz():
     src = os.path.join(ROOT, 'assets/narracion_v2', 'narracion_v0.2.wav' if ESTILO else 'narracion_tono_original.wav'); dst = os.path.join(OUT, 'voz.wav')
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', src, '-af', 'aformat=sample_fmts=fltp,highpass=f=80,equalizer=f=260:t=q:w=1.0:g=-1,highshelf=f=6500:g=-1.5,'
                     'acompressor=threshold=-20dB:ratio=1.35:attack=25:release=300:knee=6dB:detection=rms', '-ar', str(SR), '-ac', '1', '-c:a', 'pcm_f32le', dst], check=True)
-    v, _ = sf.read(dst); y = np.zeros(N); y[:min(N, len(v))] = v[:N]; y = acerca(y); y *= (.72 if ESTILO else .62) / np.abs(y).max(); sf.write(dst, y.astype('f4'), SR, subtype='FLOAT'); return y
+    v, _ = sf.read(dst); y = np.zeros(N); y[:min(N, len(v))] = v[:N]
+    for l in E.L if ESTILO else ():                                     # el HUSS original no pasa por la cadena de la voz: ver huss()
+        if l['text'] == 'huss': y[int((l['t0'] - .03) * SR):int(l['t1'] * SR)] = 0
+    y = acerca(y); y *= (.72 if ESTILO else .62) / np.abs(y).max(); sf.write(dst, y.astype('f4'), SR, subtype='FLOAT'); return y
+
+def huss(v):
+    """efecto original entregado por el cliente, en estereo y sin procesar, 2.5 dB por encima de la voz"""
+    h, _ = sf.read(os.path.join(ROOT, 'assets/huss/huss_x3.wav')); r = lambda x: np.sqrt(np.mean(x[np.abs(x) > .02 * np.abs(x).max()] ** 2)); h = h * r(v) / r(h) * db(2.5); x = np.zeros((N, 2))
+    for i in E.HITS: k = int((E.ini(i) - .02) * SR); x[k:k + len(h)] += h
+    return x
 
 def main():
-    os.makedirs(OUT, exist_ok=True); v = voz(); m, fx, am = musica(), efectos(), ambiente()
+    os.makedirs(OUT, exist_ok=True); v = voz(); hu = huss(v) if ESTILO else np.zeros((N, 2)); m, fx, am = musica(), efectos(), ambiente()
     # la musica baja cuando hay voz y respira en las pausas
     act = np.convolve(np.abs(v), np.ones(960) / 960, 'same') > .012; k = int(.16 * SR); hab = np.convolve(np.convolve(act, np.ones(k) / k, 'same') > .05, np.ones(k) / k, 'same')
     g = db(-17) * (1 - hab) + db(-22) * hab
@@ -169,9 +178,9 @@ def main():
     for i, l in enumerate(E.L):                                         # la musica cede en la ultima silaba de cada frase, la mas facil de tapar
         if l['text'] != 'huss': a, z = int((l['t1'] - .40) * SR), int((l['t1'] + .05) * SR); g[a:z] *= .5
     g = np.convolve(g, np.ones(2400) / 2400, 'same'); g[int(P['FIN']['t'] * SR):] = db(-11)
-    mm = m * g[:, None]; mix = v[:, None] * [1, 1] * .92 + mm + fx + am
-    for a, z in silencios() if ESTILO else (): mm[int(a * SR):int(z * SR)] = 0; mix = v[:, None] * [1, 1] * .92 + mm + fx + am
-    for n, x in (('musica', mm), ('efectos', fx), ('ambiente', am)): sf.write(os.path.join(OUT, n + '.wav'), x.astype('f4'), SR, subtype='FLOAT')
+    mm = m * g[:, None]; mix = v[:, None] * [1, 1] * .92 + hu * .92 + mm + fx + am
+    for a, z in silencios() if ESTILO else (): mm[int(a * SR):int(z * SR)] = 0; mix = v[:, None] * [1, 1] * .92 + hu * .92 + mm + fx + am
+    for n, x in (('huss', hu), ('musica', mm), ('efectos', fx), ('ambiente', am)): sf.write(os.path.join(OUT, n + '.wav'), x.astype('f4'), SR, subtype='FLOAT')
     sf.write(os.path.join(OUT, 'pre.wav'), mix.astype('f4'), SR, subtype='FLOAT')
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', os.path.join(OUT, 'pre.wav'), '-af', 'volume=4.2dB,alimiter=limit=0.86:attack=5:release=120:level=disabled:latency=1', '-ar', str(SR), '-c:a', 'pcm_s16le', os.path.join(OUT, 'mezcla.wav')], check=True)
     r = subprocess.run(['ffmpeg', '-hide_banner', '-i', os.path.join(OUT, 'mezcla.wav'), '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr.split('Summary:')[-1]

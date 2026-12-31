@@ -3,7 +3,8 @@ Entrada: carpeta con las tomas de narracion_tomas.py. Salida: narracion_v0.2.wav
 Aceleracion 1.10x con rubberband.
 Si ya existe tiempos.json, cada frase conserva su inicio, porque los cortes del video ya renderizado
 dependen de el. Con --libre se calculan de nuevo.
-El tono sube 1.3 veces, como en los videos «In this town» al acelerar un clip sin conservar el tono, y el HUSS lleva voz.
+El tono sube 1.3 veces, como en los videos «In this town» al acelerar un clip sin conservar el tono.
+El HUSS es el efecto original que entrego el cliente (assets/huss): un grupo de tres, sin cambiarle tono ni velocidad.
 --tono 1 hace la version anterior (tono original y HUSS de aire) en narracion_tono_original.wav, sin tocar la principal."""
 import json, os, subprocess, sys
 import numpy as np, librosa, scipy.signal as ss, soundfile as sf
@@ -13,6 +14,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '../
 SR, RATE, GAP = 24000, 1.10, 0.15
 COLA = {8: 7, 23: 5}                                 # frase: dB que se le suben a la ultima silaba
 VIVAS = {19: 1.16, 22: 1.18}                   # frases que se aceleran un poco mas: la toma lenta es la unica con el inicio limpio
+GOLPES = (.03, .24, .43)                      # inicio de cada huss dentro del grupo original
+X3 = os.path.join(HERE, '../assets/huss/huss_x3.wav'); HUSS_DB = 2.5      # dB sobre la voz, como en los videos de referencia
 NIVEL = .10                                   # volumen medio de cada frase
 TONO = float(sys.argv.pop(sys.argv.index('--tono') + 1)) if '--tono' in sys.argv else 1.3
 ARG = [a for a in sys.argv[1:] if a not in ('--libre', '--tono')]; TAKES = ARG[0] if ARG else os.path.join(OUT, 'tomas'); F_T = os.path.join(HERE, 'tiempos.json')
@@ -47,29 +50,6 @@ def huss(y):
     env = np.minimum(t / 0.10, 1) * np.clip((1 - t) / 0.45, 0, 1) ** 0.8     # ataque rapido, salida de aire
     b *= env; return b / np.abs(b).max()
 
-def huss_voz(k):
-    """«huss» como en los videos del genero: golpe de voz de unos 0.09 s con la boca abierta (vocal cercana a la «a»), tono que sube y cae,
-    y una «s» de 0.18 s. Sale de la silaba «hʌs» dicha por el mismo narrador (tomas/huss/huss.wav, fonemas hˈʌs. a 1.2). k: 0, 1 o 2"""
-    import pyworld as pw
-    y, _ = sf.read(f'{TAKES}/huss/huss.wav'); y = librosa.effects.trim(y, top_db=45)[0].astype(float)
-    f, t = pw.harvest(y, SR, frame_period=5); e, a = pw.cheaptrick(y, f, t, SR), pw.d4c(y, f, t, SR); fr = np.linspace(0, SR / 2, e.shape[1])
-    en = e.sum(1); ag = e[:, fr > 4000].sum(1) / en; on = np.where((f > 0) & (ag < .15) & (en > en.max() * .05))[0]; ini, fin = on[0], on[-1]
-    si = np.where((ag > .5) & (np.arange(len(f)) > (ini + fin) / 2))[0]; si = si[en[si] > en[si].max() * .15]; nh, nv, ns = 6, 18, (36, 36, 44)[k]     # cuadros de 5 ms: aire, vocal y «s»
-    ix = np.r_[np.linspace(max(0, ini - 8), ini, nh), np.linspace(ini + (fin - ini) * .12, ini + (fin - ini) * .7, nv), np.linspace(si[0], si[-1], ns)].astype(int)
-    c = np.interp(np.linspace(0, 1, nv), [0, .3, .5, 1], [.84, 1, .95, .55]) * (415, 405, 392)[k]; f2 = np.r_[np.zeros(nh), c, np.zeros(ns)]
-    # boca mas abierta: el primer formante pasa de 530 a 880 Hz, el segundo de 1320 a 1720 y el tercero de 2580 a 3150
-    w = np.interp(fr, [0, 250, 880, 1720, 3150, 6000, 12000], [0, 180, 530, 1320, 2580, 5000, 12000]); q = np.arange(len(fr)); W = np.interp(w, fr, q)
-    e2, a2 = e[ix].copy(), a[ix].copy(); m = nh + nv
-    for i in range(m): e2[i], a2[i] = np.exp(np.interp(W, q, np.log(e2[i] + 1e-16))), np.interp(W, q, a2[i])
-    a2[nh:m] = np.clip(a2[nh:m] * .9 + .06, 0, 1)
-    cen, meta = [200, 580, 1050, 1750, 3000, 6000], np.array([-11, -8, -5, -5, -10, -17.])        # voz con esfuerzo: reparto de energia por bandas de una voz fuerte
-    med = e2[nh:m].mean(0); lim = [80, 400, 800, 1300, 2200, 4000, 9000]; act = np.array([10 * np.log10(med[(fr >= u) & (fr < v)].sum() / med.sum()) for u, v in zip(lim, lim[1:])])
-    e2[:m] *= 10 ** (np.interp(fr, cen, np.clip(meta - act, -14, 24)) / 10); env = np.r_[np.linspace(.02, .12, nh), np.interp(np.linspace(0, 1, nv), [0, .2, .5, .8, 1], [.6, 1, .6, .12, .01])]; e2[:m] *= (env / (e2[:m].sum(1) + 1e-16) * e2[:m].sum(1).max())[:, None]
-    b = pw.synthesize(f2, e2, a2, SR, 5.0); c = int(m * .005 * SR); v, z = b[:c], b[c:]; r = lambda x: np.sqrt(np.mean(x ** 2)) + 1e-9
-    z *= r(v) * 10 ** (-13 / 20) / r(z) * np.interp(np.linspace(0, 1, len(z)), [0, .12, .6, 1], [.3, 1, 1, 0]); o = int(.022 * SR); b = np.r_[v, np.zeros(len(z) - o)]; b[c - o:] += z       # la «s» entra mientras la vocal se apaga
-    g = int(.006 * SR); b[:g] *= np.linspace(0, 1, g)
-    return b / np.sqrt(np.mean(v ** 2)) * .16
-
 def stretch(x, rate=RATE):
     p = subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af',
                         f'rubberband=tempo={rate}:pitch={TONO}:formant={"preserved" if TONO == 1 else "shifted"}:pitchq=quality', '-f', 'f32le', '-'],
@@ -101,8 +81,10 @@ for i, l in enumerate(LINES):
     sp = PICK.get(i, '1.12'); y, _ = sf.read(f'{TAKES}/{sp}/{i:02d}.wav')
     if l == 'huss':
         t0, hits = T, []
-        for k, (amp, gap) in enumerate([(0.86, 0.13), (0.93, 0.13), (1.0, 0.0)]):
-            h = huss(y * 1.0) if TONO == 1 else huss_voz(k) / (.34 * NIVEL / .115); hits.append(round(T + 0.03, 3)); add(h * 0.34 * amp * NIVEL / .115, int(.25 * SR)); add(np.zeros(int(gap * SR)))
+        if TONO != 1: hits = [round(T + g, 3) for g in GOLPES]; T += 1.01          # el grupo dura 0.66 s; el resto es pausa
+        else:
+            for k, (amp, gap) in enumerate([(0.86, 0.13), (0.93, 0.13), (1.0, 0.0)]):
+                hits.append(round(T + 0.03, 3)); add(huss(y * 1.0) * 0.34 * amp * NIVEL / .115, int(.25 * SR)); add(np.zeros(int(gap * SR)))
         info.append(dict(i=i, text='huss', t0=round(t0, 3), t1=round(T, 3), hits=hits,
                          words=[[w, h] for w, h in zip(('Huss,', 'huss,', 'huss.'), hits)]))
         continue
@@ -120,6 +102,11 @@ for i, l in enumerate(LINES):
     ws = [[w, round(T + max(0, s - a / SR) / v_, 3)] for w, s in zip(l.split(), m['starts'])]
     t0 = T; add(x, len(x) * n0 // (b - a)); info.append(dict(i=i, text=l, t0=round(t0, 3), t1=round(T, 3), words=ws))
 v = pista[:int(np.ceil((T + .05) * SR))]
-sf.write(os.path.join(OUT, 'narracion_tono_original.wav' if TONO == 1 else 'narracion_v0.2.wav'), librosa.resample(v, orig_sr=SR, target_sr=48000), 48000, subtype='PCM_16')
+v = librosa.resample(v, orig_sr=SR, target_sr=48000)
+if TONO != 1:                                                               # el efecto entra a 48 kHz, despues de procesar la voz
+    h = sf.read(X3)[0].mean(1); h *= NIVEL * 10 ** (HUSS_DB / 20) / np.sqrt(np.mean(h[np.abs(h) > .02] ** 2))
+    for x in info:
+        if x['text'] == 'huss': k = int((x['t0'] - .02) * 48000); v[k:k + len(h)] += h[:len(v) - k]
+sf.write(os.path.join(OUT, 'narracion_tono_original.wav' if TONO == 1 else 'narracion_v0.2.wav'), v, 48000, subtype='PCM_16')
 if TONO != 1: json.dump(info, open(os.path.join(HERE, 'tiempos.json'), 'w'), ensure_ascii=False, indent=1)
 for x in info: print(x['i'], x['t0'], x['t1'], x['text'][:45])

@@ -81,13 +81,14 @@ class Plano:
     def huss(s, ch, i, rest=MESA, brazo='Right', cara='press', luego='dead', lift=48, cabeza=(0, 0, 0)):
         up, lo = f'{brazo} Upper Arm', f'{brazo} Lower Arm'; (rx, ry, rz), (lx, ly, lz) = rest[up], rest[lo]; sd = 1 if brazo == 'Right' else -1
         hx, hy, hz = cabeza
-        for h in E.HITS[i]:
-            t = s.rel(h)
-            s.pose(ch, t - .20, **{up: rest[up], lo: rest[lo], 'Head': cabeza})
-            s.pose(ch, t - .09, **{up: (rx - lift * .45, ry, rz + sd * lift * .8), lo: (lx - 30, ly, lz), 'Head': (hx + 5, hy, hz)})
+        n = len(E.HITS[i])
+        for k, h in enumerate(E.HITS[i]):                          # los tres golpes van seguidos (0.2 s): el brazo solo descansa antes del primero y despues del ultimo
+            t = s.rel(h); u = 1 if k == 0 else .62
+            if k == 0: s.pose(ch, t - .20, **{up: rest[up], lo: rest[lo], 'Head': cabeza})
+            s.pose(ch, t - .09, **{up: (rx - lift * .45 * u, ry, rz + sd * lift * .8 * u), lo: (lx - 30 * u, ly, lz), 'Head': (hx + 5 * u, hy, hz)})
             s.pose(ch, t, **{up: (rx + 8, ry, rz), lo: (lx + 6, ly, lz), 'Head': (hx - 6, hy, hz)})
-            s.pose(ch, t + .13, **{up: rest[up], lo: rest[lo], 'Head': cabeza})
-            s.cara(ch, (t - .06, cara), (t + .15, luego)); s.unos.append((t - .22, t + .15))
+            if k == n - 1: s.pose(ch, t + .15, **{up: rest[up], lo: rest[lo], 'Head': cabeza})
+            s.cara(ch, (t - .04, cara), (t + (.17 if k == n - 1 else .10), luego)); s.unos.append((t - .22, t + .17))
     def camina(s, ch, p0, p1, yaw, periodo=0.62, amp=27, fase=0.0):
         d = s.d['dur']; s.en(ch, *p0, yaw); s.tr[('r', ch)] = [('lin', p0, p1, yaw)]
         s.tr[('w', ch)] = (periodo, amp, fase)

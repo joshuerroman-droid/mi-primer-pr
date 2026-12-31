@@ -26,7 +26,7 @@ P = [
     ('O1', 'ciudad', ini(19) - 0.16, (1.0, 1.06)), ('O2', 'ciudad', ini(20) - 0.08, None),
     ('P1', 'sala', ini(21) - 0.08, (1.0, 1.05)), ('P2', 'sala', ini(22) - 0.20, (1.0, 1.06)),
     ('Q1', 'sala', ini(23) - 0.10, (1.0, 1.05)), ('Q2', 'sala', pal(23, 'alguna') - 0.05, (1.0, 1.06)),
-    ('R1', 'sala', ini(24) - 0.16, (1.0, 1.03)), ('FIN', 'marca', fin(24) + 0.45, None),
+    ('R1', 'sala', ini(24) - 0.16, (1.0, 1.03)), ('FIN', 'marca', fin(24) + 0.22, None),
 ]
 PLANOS = {}
 for k, (pid, esc, t, z) in enumerate(P):
