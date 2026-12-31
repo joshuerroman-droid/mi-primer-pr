@@ -21,7 +21,9 @@ print('CONGELADO mas largo: %d cuadros, termina en %d' % peor)
 sal_ = [i + 1 for i, x in enumerate(d) if x > 9]; print('SALTOS fuera de un corte:', [i for i in sal_ if i not in cortes], '| cortes que no se notan:', [i for i in cortes if i and i - 1 < len(d) and d[i - 1] < 2])
 r = subprocess.run(['ffmpeg', '-hide_banner', '-i', v, '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr.split('Summary:')[-1]; print('VOLUMEN', ' '.join(r.split()))
 from faster_whisper import WhisperModel
-pcm = subprocess.run(['ffmpeg', '-v', 'error', '-i', v, '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'], capture_output=True).stdout; x = np.frombuffer(pcm, '<f4')
+pcm = subprocess.run(['ffmpeg', '-v', 'error', '-i', v, '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'], capture_output=True).stdout; x = np.frombuffer(pcm, '<f4').copy()
+for l in E.L:                                              # sin los HUSS: Whisper los toma por risas y pierde lo que sigue
+    if l['text'] == 'huss': x[int((l['t0'] - .03) * 16000):int((l['t0'] + .70) * 16000)] = 0
 seg, _ = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=4).transcribe(x, language='es', beam_size=5, word_timestamps=True, condition_on_previous_text=False)
 ws = [(p.word.strip(), p.start) for s in seg for p in s.words]; n = lambda t: re.sub(r'[^a-záéíóúñü0-9]', '', t.lower()); NUM = {'7': 'siete', '9': 'nueve', 'consejo': 'concejo'}
 ref = [(n(a), t, i) for i, l in enumerate(guion.LINES) if l != 'huss' for a, t in E.L[i]['words']]; hyp = [(NUM.get(n(a), n(a)), t) for a, t in ws]
